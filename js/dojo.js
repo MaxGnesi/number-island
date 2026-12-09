@@ -30,25 +30,50 @@
       L(`${d} × the next number up: ${d} × ${d + 1} = ${d * (d + 1)}`, `${d} mal die nächste Zahl: ${d} × ${d + 1} = ${d * (d + 1)}`), L(`Stick 25 on the end → ${n * n}`, `Häng 25 hinten dran → ${n * n}`)] }; },
     nbr() { const m = rand(2, 9) * 10, k = pick([1, 1, 2]); return { q: `${m - k} × ${m + k}`, ans: m * m - k * k, steps: [L(`${m - k} and ${m + k} sit ${k} either side of ${m}`, `${m - k} und ${m + k} liegen je ${k} neben ${m}`),
       `${m} × ${m} = ${m * m}`, L(`Take away ${k} × ${k} = ${k * k} → ${m * m - k * k}`, `Zieh ${k} × ${k} = ${k * k} ab → ${m * m - k * k}`)] }; },
+    lines() { const a = rand(1, 3) * 10 + rand(1, 3), b = rand(1, 3) * 10 + rand(1, 3), a1 = Math.floor(a / 10), a0 = a % 10, b1 = Math.floor(b / 10), b0 = b % 10;
+      const h = a1 * b1, m = a1 * b0 + a0 * b1, o = a0 * b0, ln = n => pl(n, "line", "lines", "Linie", "Linien");
+      return { a, b, q: `${a} × ${b}`, ans: a * b, steps: [L(`Draw ${a}: ${ln(a1)}, a gap, ${ln(a0)}`, `Zeichne ${a}: ${ln(a1)}, eine Lücke, ${ln(a0)}`), L(`Cross them with ${b}: ${ln(b1)}, a gap, ${ln(b0)}`, `Kreuze sie mit ${b}: ${ln(b1)}, eine Lücke, ${ln(b0)}`),
+        L(`Count the dots: left ${h} | middle ${m} | right ${o}`, `Zähl die Punkte: links ${h} | Mitte ${m} | rechts ${o}`), m >= 10 ? L(`Middle is ${m}: carry the 1 → ${h} × 100 + ${m} × 10 + ${o} = ${a * b}`, `Die Mitte ist ${m}: 1 wandert nach links → ${h} × 100 + ${m} × 10 + ${o} = ${a * b}`) : `${h} | ${m} | ${o} → ${a * b}`] }; },
     plus9() { return Math.random() < 0.6 ? T.add9() : T.near100(); },
     times25() { const n = rand(2, 9) * 4; return { q: `${n} × 25`, ans: n * 25, steps: [L("Four 25s make 100", "Viermal 25 ist 100"), `${n} ÷ 4 = ${n / 4}`, `${n / 4} × 100 = ${n * 25}`] }; },
   };
   const DOJO = { 1: ["makeTen", "doubles", "tenPlus"], 2: ["add9", "sub9", "times5", "times10", "doubles"], 3: ["comp", "shift", "times4", "times9", "add9"],
-    4: ["dh", "split", "comp", "shift", "times9", "times11d"], 5: ["near100", "times11d", "times25", "dh", "split", "sq5", "nbr"] };
+    4: ["dh", "split", "comp", "shift", "times9", "times11d", "lines"], 5: ["near100", "times11d", "times25", "dh", "split", "sq5", "nbr"] };
   // the Trick Book: 🌱/🌿/🌳 = roughly which age band the trick suits (everyone may open every card)
   const BOOK = [
-    { k: "makeTen", age: "🌱", t: ["Make ten", "Mach die 10"], rule: ["Fill up to 10 first, then add the rest.", "Erst bis 10 auffüllen, dann den Rest dazu."], ex: "8 + 5 = 8 + 2 + 3 = 13" },
-    { k: "plus9", age: "🌱", t: ["+ 9 and + 99", "+ 9 und + 99"], rule: ["Add 10 (or 100), then take 1 away.", "Plus 10 (oder 100), dann 1 weg."], ex: "47 + 9 = 47 + 10 − 1 = 56" },
-    { k: "times5", age: "🌿", t: ["× 5", "· 5"], rule: ["Times 10, then halve it.", "Mal 10, dann halbieren."], ex: "16 × 5 = 160 ÷ 2 = 80" },
-    { k: "times9", age: "🌿", t: ["× 9", "· 9"], rule: ["Times 10, then take one away.", "Mal 10, dann einmal abziehen."], ex: "9 × 7 = 70 − 7 = 63" },
-    { k: "times4", age: "🌿", t: ["× 4", "· 4"], rule: ["Double it, then double again.", "Verdoppeln, dann nochmal verdoppeln."], ex: "13 × 4: 13 → 26 → 52" },
-    { k: "times11d", age: "🌳", t: ["× 11 magic", "· 11 Zauber"], rule: ["Pull the two digits apart and put their sum in the middle.", "Zieh die zwei Ziffern auseinander und schreib ihre Summe in die Mitte."], ex: "36 × 11 → 3 (3+6) 6 = 396" },
-    { k: "times25", age: "🌳", t: ["× 25", "· 25"], rule: ["Four 25s make 100: divide by 4, then times 100.", "Viermal 25 ist 100: durch 4, dann mal 100."], ex: "24 × 25 = 6 × 100 = 600" },
-    { k: "dh", age: "🌳", t: ["Double & halve", "Verdoppeln & halbieren"], rule: ["Halve one number, double the other — same answer!", "Eine Zahl halbieren, die andere verdoppeln — gleiches Ergebnis!"], ex: "14 × 5 = 7 × 10 = 70" },
-    { k: "sq5", age: "🌳", t: ["Squares ending in 5", "Quadrate mit 5 am Ende"], rule: ["Front digit × the next number up, then write 25.", "Vordere Ziffer mal die nächste Zahl, dann 25 dranhängen."], ex: "25 × 25: 2 × 3 = 6 → 625" },
-    { k: "nbr", age: "🌳", t: ["Neighbours of a round number", "Nachbarn einer runden Zahl"], rule: ["Square the middle number, then take away 1.", "Die Mitte mal sich selbst, dann 1 weg."], ex: "19 × 21 = 20 × 20 − 1 = 399" },
+    { k: "makeTen", age: "🌱", t: ["Make ten", "Mach die 10"], rule: ["Fill up to 10 first, then add the rest.", "Erst bis 10 auffüllen, dann den Rest dazu."], ex: "8 + 5 = 8 + 2 + 3 = 13", why: ["10 is the friendliest number: we count in tens because we have 10 fingers!", "10 ist die freundlichste Zahl: Wir zählen in Zehnern, weil wir 10 Finger haben!"] },
+    { k: "plus9", age: "🌱", t: ["+ 9 and + 99", "+ 9 und + 99"], rule: ["Add 10 (or 100), then take 1 away.", "Plus 10 (oder 100), dann 1 weg."], ex: "47 + 9 = 47 + 10 − 1 = 56", why: ["9 is just 10 with one missing. Add the 10, then give 1 back.", "9 ist einfach 10, nur eins fehlt. Plus 10, dann 1 zurückgeben."] },
+    { k: "times5", age: "🌿", t: ["× 5", "· 5"], rule: ["Times 10, then halve it.", "Mal 10, dann halbieren."], ex: "16 × 5 = 160 ÷ 2 = 80", why: ["5 is half of 10, so 5 lots of something is half of 10 lots.", "5 ist die Hälfte von 10, also ist 5-mal etwas die Hälfte von 10-mal."] },
+    { k: "times9", age: "🌿", t: ["× 9", "· 9"], rule: ["Times 10, then take one away.", "Mal 10, dann einmal abziehen."], ex: "9 × 7 = 70 − 7 = 63", why: ["Nine bags = ten bags minus one bag.", "Neun Tüten = zehn Tüten minus eine Tüte."] },
+    { k: "times4", age: "🌿", t: ["× 4", "· 4"], rule: ["Double it, then double again.", "Verdoppeln, dann nochmal verdoppeln."], ex: "13 × 4: 13 → 26 → 52", why: ["4 = 2 × 2, so doubling twice is the same as × 4.", "4 = 2 × 2, also ist zweimal verdoppeln dasselbe wie × 4."] },
+    { k: "times11d", age: "🌳", t: ["× 11 magic", "· 11 Zauber"], rule: ["Pull the two digits apart and put their sum in the middle.", "Zieh die zwei Ziffern auseinander und schreib ihre Summe in die Mitte."], ex: "36 × 11 → 3 (3+6) 6 = 396", why: ["× 11 = × 10 + × 1: 360 + 36. The 3 and the 6 stay at the ends and meet in the middle.", "× 11 = × 10 + × 1: 360 + 36. Die 3 und die 6 bleiben außen und treffen sich in der Mitte."] },
+    { k: "times25", age: "🌳", t: ["× 25", "· 25"], rule: ["Four 25s make 100: divide by 4, then times 100.", "Viermal 25 ist 100: durch 4, dann mal 100."], ex: "24 × 25 = 6 × 100 = 600", why: ["Four 25-cent coins make 100 cents. So count the fours!", "Vier 25-Cent-Münzen sind 100 Cent. Also zähl die Vierer!"] },
+    { k: "dh", age: "🌳", t: ["Double & halve", "Verdoppeln & halbieren"], rule: ["Halve one number, double the other — same answer!", "Eine Zahl halbieren, die andere verdoppeln — gleiches Ergebnis!"], ex: "14 × 5 = 7 × 10 = 70", why: ["Same tiles, new shape: half as many rows, each twice as long (like Tile Yard\'s halve & double).", "Gleiche Fliesen, neue Form: halb so viele Reihen, jede doppelt so lang (wie Halbieren & Verdoppeln im Fliesenhof)."] },
+    { k: "sq5", age: "🌳", t: ["Squares ending in 5", "Quadrate mit 5 am Ende"], rule: ["Front digit × the next number up, then write 25.", "Vordere Ziffer mal die nächste Zahl, dann 25 dranhängen."], ex: "25 × 25: 2 × 3 = 6 → 625", why: ["25 × 25 = 20 × 30 + 5 × 5. The two 5s make the 25 at the end; 2 × 3 makes the hundreds.", "25 × 25 = 20 × 30 + 5 × 5. Die beiden 5er machen die 25 am Ende; 2 × 3 macht die Hunderter."] },
+    { k: "nbr", age: "🌳", t: ["Neighbours of a round number", "Nachbarn einer runden Zahl"], rule: ["Square the middle number, then take away 1.", "Die Mitte mal sich selbst, dann 1 weg."], ex: "19 × 21 = 20 × 20 − 1 = 399", why: ["Take a 20 × 20 square, move one strip to the other side: it fits, except one tiny 1 × 1 square.", "Nimm ein 20 × 20-Quadrat und schieb einen Streifen um: Er passt, bis auf ein winziges 1 × 1-Quadrat."] },
+    { k: "lines", age: "🌿", t: ["Japanese line multiplication", "Japanisches Linien-Malnehmen"], rule: ["Draw both numbers as crossing lines, then count the dots: left = hundreds, middle = tens, right = ones.", "Zeichne beide Zahlen als sich kreuzende Linien und zähl die Punkte: links = Hunderter, Mitte = Zehner, rechts = Einer."], ex: "12 × 21 → 2 | 5 | 2 = 252",
+      why: ["Each group of dots is one piece of the floor: tens × tens are hundreds, ones × ones are ones — the same split as in the Tile Yard.", "Jede Punktgruppe ist ein Stück vom Boden: Zehner × Zehner sind Hunderter, Einer × Einer sind Einer — dieselbe Teilung wie im Fliesenhof."], draw: true },
   ];
   const tl = a => L(a[0], a[1]);
+  // line multiplication picture: a's digits = lines one way, b's digits = lines across; rotated −45° so the
+  // hundreds dots sit left, tens in the middle, ones right. Lines appear, then dots group by group, then the counts.
+  function drawLines(a, b, host, api) {
+    const A = [Math.floor(a / 10), a % 10], B = [Math.floor(b / 10), b % 10], g = 16, gap = 40;
+    const pos = D => { const out = []; let v = 0; D.forEach((n, gi) => { for (let i = 0; i < n; i++) { out.push({ v, gi }); v += g; } v += gap - g; }); return out; };
+    const ys = pos(A), xs = pos(B), xm = xs[xs.length - 1].v + 24, ym = ys[ys.length - 1].v + 24;
+    const R = (x, y) => [(x + y) * Math.SQRT1_2, (y - x) * Math.SQRT1_2];
+    const pts = [R(-24, -24), R(xm, -24), R(-24, ym), R(xm, ym)], x0 = Math.min(...pts.map(p => p[0])) - 10, x1 = Math.max(...pts.map(p => p[0])) + 10, y0 = Math.min(...pts.map(p => p[1])) - 10, y1 = Math.max(...pts.map(p => p[1])) + 50;
+    const svg = sv("svg", { class: "linepic", viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}` }); host.innerHTML = ""; host.append(svg);
+    const line = (p, q, col, t) => api.later(t, () => { const l = sv("line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: col, "stroke-width": 4, "stroke-linecap": "round", class: "drawIn" }, svg); });
+    ys.forEach((r, i) => line(R(-24, r.v), R(xm, r.v), "#ffcc80", 200 + i * 220));
+    xs.forEach((c, i) => line(R(c.v, -24), R(c.v, ym), "#90caf9", 900 + ys.length * 220 + i * 220));
+    const COL = ["#ff8a80", "#ffff8d", "#b9f6ca"], t0 = 1400 + (ys.length + xs.length) * 220, groups = [[], [], []];
+    for (const r of ys) for (const c of xs) groups[r.gi + c.gi].push(R(c.v, r.v));
+    groups.forEach((G, k) => api.later(t0 + k * 700, () => { if (!svg.isConnected) return; sfx.coin();
+      for (const p of G) sv("circle", { cx: p[0], cy: p[1], r: 6, fill: COL[k], class: "ghostIn" }, svg);
+      const cx = G.reduce((s, p) => s + p[0], 0) / G.length;
+      svText(svg, cx, y1 - 14, G.length, { "font-size": 26, "font-weight": 800, fill: COL[k] }); }));
+  }
   const PRAISE = () => L(["Lightning! ⚡", "Smart!", "Ninja brain! 🥋", "Super!", "Yes!"], ["Blitzschnell! ⚡", "Schlau!", "Ninja-Hirn! 🥋", "Super!", "Ja!"]);
 
   function start(stage, lv, api, only) {
@@ -102,10 +127,12 @@
     }
     function openCard(b) {
       bookEl.innerHTML = ""; const steps = el("div", { class: "steps" }), qn = el("div", { class: "dojo-q" });
-      const another = () => { const Q = T[b.k](); setText(qn, `${Q.q} = ?`); steps.innerHTML = "";
+      const another = () => { const Q = T[b.k](); setText(qn, `${Q.q} = ?`); steps.innerHTML = ""; if (b.draw) drawLines(Q.a, Q.b, pic, api);
         Q.steps.forEach((s, j) => api.later(600 + j * 1100, () => { if (steps.isConnected) { steps.append(el("div", { class: "step" }, s)); sfx.click(); } }));
         api.later(600 + Q.steps.length * 1100, () => { if (qn.isConnected) { setText(qn, `${Q.q} = ${Q.ans}`); sfx.good(); } }); };
-      bookEl.append(el("div", { class: "chalk" }, el("div", { class: "tt" }, `${tl(b.t)} ${b.age}`), el("div", { class: "rule" }, tl(b.rule)), qn, steps),
+      const pic = el("div", { class: "linehost" });
+      bookEl.append(el("div", { class: "chalk" }, el("div", { class: "tt" }, `${tl(b.t)} ${b.age}`), el("div", { class: "rule" }, tl(b.rule)), qn, b.draw ? pic : null, steps,
+        el("div", { class: "why" }, L("❓ Why it works: ", "❓ Warum es klappt: "), tl(b.why))),
         el("div", { class: "book-btns" },
           el("button", { class: "small-btn", onclick: () => { sfx.click(); another(); } }, L("🔁 Another example", "🔁 Noch ein Beispiel")),
           el("button", { class: "big go", onclick: () => practise(b.k) }, L("🥋 Practise this trick", "🥋 Diesen Trick üben")),

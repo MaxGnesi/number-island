@@ -35,6 +35,7 @@
       <button id="soundBtn" title="Sound">🔊</button>
     </div>
     <div id="island"><div class="land"></div><div class="land2"></div></div>
+    <div id="badgeShelf"></div>
   </section>
 
   <!-- A station round is built into #stage by js/<station>.js -->
@@ -42,6 +43,8 @@
     <div class="topbar">
       <button id="backBtn" title="Back to the island">🏝️</button>
       <button id="againBtn" title="New puzzle, same place">🔁</button>
+      <button id="chalBtn" title="Challenge">🏅</button>
+      <button id="whyBtn" title="How does this work?">❓</button>
       <div id="playTitle"></div>
       <div id="levelDots"></div>
       <button class="langBtn">🇩🇪 Deutsch</button>
@@ -52,6 +55,7 @@
 
   <div id="pip"><div id="pipBubble"></div><div class="pip-face">🦜</div></div>
 
+  <div id="explain" class="hidden"></div>
   <div id="overlay" class="hidden">
     <div class="card">
       <div id="resStars"></div>
@@ -59,6 +63,8 @@
       <div id="resExtra"></div>
       <div class="btns">
         <button id="resNext" class="big go" data-de="▶ Nächste Runde">▶ Next round</button>
+        <button id="resChal" class="big chal-btn">🏅 Challenge!</button>
+        <button id="resWhy" class="big" data-de="❓ Wie geht das?">❓ How it works</button>
         <button id="resMap" class="big" data-de="🏝️ Insel">🏝️ Island</button>
       </div>
     </div>
@@ -75,6 +81,8 @@
 <script src="js/lake.js"></script>
 <script src="js/clock.js"></script>
 <script src="js/seesaw.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/explain.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -11,13 +11,17 @@
     if (S.band !== band) { S.band = band; S.levels = {}; S.streak = {}; S.slump = {}; }
     save(); sfx.good(); showMap();
   }));
-  $("#againBtn").addEventListener("click", () => { if (CUR && !CUR.ended) { sfx.click(); playStation(CUR.id); } });   // 🔁 skip to a fresh puzzle (no stars, no penalty)
+  $("#againBtn").addEventListener("click", () => { if (CUR && !CUR.ended) { sfx.click(); playStation(CUR.id, CUR.challenge); } });
+  $("#chalBtn").addEventListener("click", () => { if (CUR && !CUR.ended) { sfx.click(); playStation(CUR.id, true); } });
+  $("#whyBtn").addEventListener("click", () => { if (CUR) EXPLAIN.open(CUR.id); });
+  $("#resWhy").addEventListener("click", () => { if (CUR) EXPLAIN.open(CUR.id); });
+  $("#resChal").addEventListener("click", () => { if (CUR) { sfx.click(); playStation(CUR.id, true); } });   // 🔁 skip to a fresh puzzle (no stars, no penalty)
   $("#homeBtn").addEventListener("click", () => { sfx.click(); showTitle(); });
   $("#backBtn").addEventListener("click", () => { sfx.click(); showMap(); });
   $("#resNext").addEventListener("click", () => { if (CUR) playStation(CUR.id); });
   $("#resMap").addEventListener("click", () => { sfx.click(); showMap(); });
   $("#soundBtn").addEventListener("click", () => { S.sound = !S.sound; save(); $("#soundBtn").textContent = S.sound ? "🔊" : "🔇"; sfx.click(); });
   document.querySelectorAll(".langBtn").forEach(b => b.addEventListener("click", toggleLang));
-  window.NI = { get S() { return S; }, set S(v) { S = v; }, STATIONS, playStation, showMap, showTitle, get round() { return CUR && CUR.round; }, get cur() { return CUR; } };
+  window.NI = { get S() { return S; }, set S(v) { S = v; }, STATIONS, playStation, playChallenge: id => playStation(id, true), showMap, showTitle, get round() { return CUR && CUR.round; }, get cur() { return CUR; } };
   applyLang(); showTitle();
 })();

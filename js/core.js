@@ -53,7 +53,7 @@ const DECOR = [
 // ---------- save (localStorage only — see DATA.md) ----------
 const SAVE_KEY = "numberIsland.v1";
 let S = loadSave();
-function freshSave() { return { v: 1, band: null, stars: 0, levels: {}, streak: {}, slump: {}, rounds: {}, visited: {}, sound: true, lang: /^de/i.test(navigator.language || "") ? "de" : "en" }; }
+function freshSave() { return { v: 1, band: null, stars: 0, levels: {}, streak: {}, slump: {}, rounds: {}, visited: {}, badges: {}, sound: true, lang: /^de/i.test(navigator.language || "") ? "de" : "en" }; }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.v === 1) return { ...freshSave(), ...s }; } catch (e) { } return freshSave(); }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 const levelOf = id => S.levels[id] || BANDS[S.band || "seed"].start;
@@ -105,6 +105,7 @@ function keypad(parent, { label = "", onEnter, maxLen = 4 }) {
   parent.append(root); activeKeypad = kp; return kp;
 }
 document.addEventListener("keydown", e => {
+  const ex = $("#explain"); if (ex && !ex.classList.contains("hidden")) { if (e.key === "Escape" || e.key === "Enter") ex.classList.add("hidden"); return; }
   if (!$("#overlay").classList.contains("hidden")) { if (e.key === "Enter") $("#resNext").click(); return; }
   const kp = activeKeypad; if (!kp || !document.body.contains(kp.root)) return;
   if (/^[0-9]$/.test(e.key)) kp.press(e.key); else if (e.key === "Backspace") kp.press("⌫"); else if (e.key === "Enter") kp.press("✓"); else return;
@@ -131,38 +132,48 @@ function makeApi(token) {
     later: (ms, fn) => setTimeout(() => { if (live()) fn(); }, ms),   // timers that die when the player leaves the round
   };
 }
-function playStation(id) {
+function playStation(id, challenge = false) {
   const st = STATIONS[id], level = levelOf(id), token = ++TOKEN;
-  CUR = { id, level, token, ended: false }; S.visited[id] = true; save();
+  CUR = { id, level, token, ended: false, challenge }; S.visited[id] = true; save();
   $("#overlay").classList.add("hidden"); show("play");
-  $("#playTitle").textContent = `${st.emoji} ${st.name}`; $("#playStars").textContent = S.stars;
+  $("#playTitle").textContent = `${st.emoji} ${st.name}` + (challenge ? " 🏅" : ""); $("#playStars").textContent = S.stars;
   $("#levelDots").innerHTML = ""; for (let i = 1; i <= MAX_LEVEL; i++) $("#levelDots").append(el("span", { class: "dot" + (i <= level ? " on" : "") }));
   $("#levelDots").title = L(`Level ${level}`, `Stufe ${level}`);
   const stage = $("#stage"); stage.innerHTML = ""; stage.className = "st-" + id; activeKeypad = null;
-  CUR.round = st.start(stage, level, makeApi(token)) || {};
+  CUR.round = (challenge ? CHALLENGE.start(stage, id, level, makeApi(token)) : st.start(stage, level, makeApi(token))) || {};
 }
 function finish(stars, note) {
   if (!CUR || CUR.ended) return; CUR.ended = true;
   const id = CUR.id; stars = Math.max(1, Math.min(3, stars | 0));
   const before = S.stars; S.stars += stars; S.rounds[id] = (S.rounds[id] || 0) + 1;
-  let lv = levelOf(id); const msgs = [];
-  if (stars === 3) { S.streak[id] = (S.streak[id] || 0) + 1; S.slump[id] = 0; if (S.streak[id] >= 2 && lv < MAX_LEVEL) { lv++; S.streak[id] = 0; msgs.push(L(`⬆️ Level ${lv} unlocked!`, `⬆️ Stufe ${lv} freigeschaltet!`)); } }
+  let lv = levelOf(id); const msgs = []; let badge = null;
+  if (CUR.challenge) {                         // challenges don't move the level; ≥ 2 stars counts towards the place's badge
+    if (stars >= 2) { const t0 = CHALLENGE.badgeTier(S.badges[id] || 0); S.badges[id] = (S.badges[id] || 0) + 1; const t1 = CHALLENGE.badgeTier(S.badges[id]); if (t1 > t0) badge = { id, tier: t1 }; }
+    else msgs.push(L("So close! Win a challenge with 2 or 3 stars to earn the badge.", "Knapp! Schaff eine Herausforderung mit 2 oder 3 Sternen für das Abzeichen."));
+  } else if (stars === 3) { S.streak[id] = (S.streak[id] || 0) + 1; S.slump[id] = 0; if (S.streak[id] >= 2 && lv < MAX_LEVEL) { lv++; S.streak[id] = 0; msgs.push(L(`⬆️ Level ${lv} unlocked!`, `⬆️ Stufe ${lv} freigeschaltet!`)); } }
   else if (stars === 1) { S.slump[id] = (S.slump[id] || 0) + 1; S.streak[id] = 0; if (S.slump[id] >= 2 && lv > 1) { lv--; S.slump[id] = 0; msgs.push(L("Next one is a bit easier — you've got this!", "Die nächste ist etwas leichter — du schaffst das!")); } }
   else { S.streak[id] = 0; S.slump[id] = 0; }
-  S.levels[id] = lv;
+  if (!CUR.challenge) S.levels[id] = lv;
   const gifts = DECOR.filter(d => d.need > before && d.need <= S.stars);
   for (const sid of STATION_ORDER) if (UNLOCK[sid] > before && UNLOCK[sid] <= S.stars) msgs.push(L(`🗺️ New place on the island: ${STATIONS[sid].emoji} ${STATIONS[sid].name}!`, `🗺️ Neuer Ort auf der Insel: ${STATIONS[sid].emoji} ${STATIONS[sid].name}!`));
   save();
   if (stars >= 2) confetti(stars === 3 ? 60 : 25);
-  setTimeout(() => showResult(stars, note, msgs, gifts), 600);
+  if (badge) setTimeout(() => confetti(120), 1400);
+  setTimeout(() => showResult(stars, note, msgs, gifts, badge), 600);
 }
-function showResult(stars, note, msgs, gifts) {
+function showResult(stars, note, msgs, gifts, badge) {
   const rs = $("#resStars"); rs.innerHTML = "";
   for (let i = 0; i < 3; i++) { const s = el("span", { class: "rstar" + (i < stars ? " got" : "") }, "⭐"); s.style.animationDelay = i * 0.25 + "s"; rs.append(s); if (i < stars) setTimeout(sfx.star, 250 * i + 200); }
   setText($("#resNote"), note || "");
   const ex = $("#resExtra"); ex.innerHTML = "";
   for (const m of msgs) ex.append(el("div", { class: "msg" }, m));
   for (const g of gifts) { ex.append(el("div", { class: "gift" }, L(`🎁 New on your island: ${g.icon} ${decorName(g)}!`, `🎁 Neu auf deiner Insel: ${g.icon} ${decorName(g)}!`))); setTimeout(sfx.fanfare, 900); }
+  if (badge) { const st = STATIONS[badge.id], next = CHALLENGE.BADGE_AT[badge.tier];
+    ex.prepend(el("div", { class: "badge-win" }, el("div", { class: "badge-big" }, el("span", {}, st.emoji), el("b", {}, CHALLENGE.MEDAL[badge.tier])),
+      el("div", { class: "badge-txt" }, L(`${["", "Bronze", "Silver", "GOLD"][badge.tier]} badge: ${st.name}!`, `${["", "Bronze", "Silber", "GOLD"][badge.tier]}-Abzeichen: ${st.name}!`)),
+      next ? el("div", { class: "badge-next" }, L(`Win ${next - S.badges[badge.id]} more challenge${next - S.badges[badge.id] > 1 ? "s" : ""} here for ${CHALLENGE.MEDAL[badge.tier + 1]}`, `Noch ${next - S.badges[badge.id]} Herausforderung${next - S.badges[badge.id] > 1 ? "en" : ""} hier für ${CHALLENGE.MEDAL[badge.tier + 1]}`)) : null));
+    setTimeout(sfx.fanfare, 700); setTimeout(sfx.fanfare, 1500); }
+  $("#resChal").textContent = loc(CUR && CUR.challenge ? L("🏅 Another challenge", "🏅 Noch eine Herausforderung") : L("🏅 Challenge!", "🏅 Herausforderung!"));
   $("#overlay").classList.remove("hidden"); $("#playStars").textContent = S.stars;
 }
 
@@ -181,6 +192,10 @@ function showMap() {
       el("span", { class: "st-emoji" }, st.emoji), el("span", { class: "st-name" }, st.name), el("span", { class: "st-blurb" }, st.blurb),
       el("span", { class: "st-lv" }, "★".repeat(lv) + "☆".repeat(MAX_LEVEL - lv))));
   }
+  const shelf = $("#badgeShelf"); shelf.innerHTML = ""; const got = STATION_ORDER.filter(id => S.badges[id] && CHALLENGE.badgeTier(S.badges[id]));
+  shelf.append(el("span", { class: "shelf-lbl" }, L("🏅 My badges:", "🏅 Meine Abzeichen:")));
+  if (!got.length) shelf.append(el("span", { class: "shelf-none" }, L("none yet — try a 🏅 Challenge in any place!", "noch keine — probier eine 🏅 Herausforderung an einem Ort!")));
+  for (const id of got) shelf.append(el("span", { class: "shelf-b", title: STATIONS[id].name }, STATIONS[id].emoji, CHALLENGE.MEDAL[CHALLENGE.badgeTier(S.badges[id])]));
   const next = DECOR.find(d => d.need > S.stars);
   setText($("#nextGift"), next ? L(`🎁 next surprise at ${next.need} ⭐`, `🎁 nächste Überraschung bei ${next.need} ⭐`) : L("🏆 Island complete!", "🏆 Insel komplett!"));
   if (fresh.length) { say(L(`A new place opened: ${STATIONS[fresh[0]].emoji} ${STATIONS[fresh[0]].name}! Tap it!`, `Ein neuer Ort ist offen: ${STATIONS[fresh[0]].emoji} ${STATIONS[fresh[0]].name}! Tipp drauf!`)); return; }
@@ -195,6 +210,8 @@ function applyLang() {
   document.documentElement.lang = S.lang;
   document.querySelectorAll("[data-de]").forEach(n => { if (!n.dataset.en) n.dataset.en = n.innerHTML; n.innerHTML = S.lang === "de" ? n.dataset.de : n.dataset.en; });
   const ag = $("#againBtn"); if (ag) ag.title = L("New puzzle, same place", "Neue Aufgabe, gleicher Ort");
+  const wb = $("#whyBtn"); if (wb) wb.title = L("How does this work?", "Wie funktioniert das?");
+  const cb = $("#chalBtn"); if (cb) cb.title = L("🏅 Challenge: 2 harder questions, earn a badge", "🏅 Herausforderung: 2 schwerere Aufgaben, gewinn ein Abzeichen");
   document.querySelectorAll(".langBtn").forEach(b => { b.textContent = S.lang === "de" ? "🇬🇧 English" : "🇩🇪 Deutsch"; });
 }
 function toggleLang() {

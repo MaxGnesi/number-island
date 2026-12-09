@@ -174,3 +174,35 @@ button.go { background: var(--go); color: #fff; }
 .chalk .rule { font-size: 1.2rem; opacity: .9; margin: 6px 0 10px; }
 .chalk .tt { font-size: 1.6rem; font-weight: 800; }
 .book-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* 🏅 Challenges & badges */
+.chal-head { font-size: 1.4rem; font-weight: 800; color: #6a1b9a; display: flex; gap: 14px; align-items: center; justify-content: center; margin-bottom: 8px; }
+.chalk.chal { max-width: 620px; }
+.chal-pic { font-size: 2.4rem; text-align: center; letter-spacing: 4px; }
+.chal-q { font-size: 1.45rem; font-weight: 700; line-height: 1.35; margin: 8px 0; }
+button.chal-btn { background: #ab47bc; color: #fff; }
+.badge-win { margin: 6px 0 12px; animation: pop .6s; }
+.badge-big { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(#fff59d, #ffb300); box-shadow: 0 0 0 8px #ffe082, 0 0 40px #ffca28; font-size: 3.4rem; animation: badgeSpin 1.2s ease-out; }
+.badge-big b { position: absolute; right: -10px; bottom: -6px; font-size: 2.6rem; }
+@keyframes badgeSpin { 0% { transform: scale(0) rotate(-200deg); } 70% { transform: scale(1.15) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
+.badge-txt { font-size: 1.5rem; font-weight: 900; color: #e65100; margin-top: 12px; }
+.badge-next { font-weight: 700; color: #6d4c41; }
+#badgeShelf { width: min(96vw, 1050px); margin: 8px auto 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #fff8; border-radius: 18px; padding: 6px 14px; font-weight: 700; }
+.shelf-b { font-size: 1.6rem; background: #fff; border-radius: 14px; padding: 2px 8px; box-shadow: 0 3px 0 #0002; }
+.shelf-none { opacity: .75; }
+
+/* ❓ explanations */
+#explain { position: fixed; inset: 0; background: #0007; display: flex; align-items: center; justify-content: center; z-index: 40; }
+#explain.hidden { display: none; }
+.ex-card { background: var(--card); border-radius: 24px; padding: 20px 28px; max-width: min(92vw, 640px); max-height: 88vh; overflow: auto; box-shadow: 0 8px 0 #0003; animation: pop .3s; text-align: left; }
+.ex-card h2 { margin: 0 0 8px; color: #0d47a1; }
+.ex-card p { font-size: 1.12rem; line-height: 1.45; margin: 8px 0; }
+.ex-card .ex-grown { font-size: .92rem; color: #607d8b; border-top: 2px dashed #cfd8dc; padding-top: 8px; }
+.ex-card button { display: block; margin: 12px auto 0; }
+.linehost { display: flex; justify-content: center; }
+.linepic { width: min(360px, 80vw); max-height: 280px; }
+.drawIn { stroke-dasharray: 400; stroke-dashoffset: 400; animation: drawIn .5s forwards; }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+.chalk .why { margin-top: 12px; padding-top: 8px; border-top: 2px dashed #ffffff55; font-size: 1.05rem; color: #fff59d; }
+.bookwrap { padding-bottom: 90px; }

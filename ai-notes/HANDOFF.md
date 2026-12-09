@@ -39,6 +39,8 @@ Stars unlock decorations on the island (🌴 ⛵ 🐢 … 🐉).
 | `js/lake.js` | 🎯 Paintball Lake — Monte Carlo area (random paintballs, % in lake × field area, a convergence chart). The ruler walk around the shore: a smooth lake settles, a jagged coast keeps growing (coastline paradox) |
 | `js/clock.js` | 🕰️ Clock Tower — move the hands with ±1 h/±15/±5 min jump buttons (base 60); durations; min → h+min; the decimal trap 1.5 h = 90 min; seconds |
 | `js/seesaw.js` | ⚖️ Seesaw Park — the simplest physics: balance with weight × distance; the plank tilts live; L5 mystery box (find the weight) |
+| `js/challenge.js` | 🏅 harder 2-step story questions for every place + badge tiers |
+| `js/explain.js` | ❓ "how it works" cards per place (kids + grown-ups) |
 | `js/main.js` | title screen and button wiring; `window.NI` debug/test handle |
 | `tests/smoke.py` | the automated test |
 
@@ -74,8 +76,11 @@ Stars unlock decorations on the island (🌴 ⛵ 🐢 … 🐉).
 - Tile Yard "Smart ways" toolbar (level 3+), only shown when the trick fits the numbers; `STATIONS.tiles.area(stage, lv, api, [r, c])` forces a floor (tests).
 - Shortcut Dojo 📖 Trick Book: the top-10 tricks (`BOOK` in dojo.js) with rule, animated examples and "Practise this trick" (5 questions of that trick via `start(stage, lv, api, key)`).
 
+- 🏅 Challenges: `CHALLENGE.C[id].easy/hard` = arrays of generators `() => ({ q, ans, steps, pic })`; every answer must be a whole number ≥ 0 (keypad). `playStation(id, true)` plays one; `finish()` skips level changes and counts `S.badges[id]`.
+- ❓ `EXPLAIN.X[id]` = `{ t, p: [[en, de]…], g: [en, de] }`; keep it short and kid-readable.
+
 ## Save
-`localStorage["numberIsland.v1"]` = `{ v, band, stars, levels{}, streak{}, slump{}, rounds{}, visited{}, sound, lang }`.
+`localStorage["numberIsland.v1"]` = `{ v, band, stars, levels{}, streak{}, slump{}, rounds{}, visited{}, badges{}, sound, lang }`.
 If you change its shape, bump `v` and migrate in `loadSave()`.
 
 ## Known gaps / next steps (in rough priority)
@@ -88,7 +93,7 @@ If you change its shape, bump `v` and migrate in `loadSave()`.
 6. Languages: English + German done (see "Translation" below). Italian would mean extending `L()` to a 3rd argument.
 7. Parent/teacher view: progress per topic.
 8. Sound: only blips; there is no music yet.
-9. Not yet a git repo / not published. The user decides where (GitHub Pages, itch.io).
+9. Repo: github.com/MaxGnesi/number-island (public). Not yet published as a playable page (GitHub Pages would be easy).
 
 ## Who the user is
 The user also builds "Red Canyon Dust" (~/Games/Red Canyon Dust). They type fast with typos, paste ideas from Gemini,

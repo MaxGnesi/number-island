@@ -1,5 +1,12 @@
 # Changelog (newest first) — add an entry for every working session
 
+## 2026-12-09 — v0.4 challenges, badges, ❓ explanations
+- 🏅 Challenge at every place (js/challenge.js): 2 story questions that need 1–2 extra steps; easy tier for levels 1–2, hard for 3–5; 💡 reveals one step at a time (never the last). ≥ 2 stars → the place's badge (🥉 1 / 🥈 3 / 🥇 6 wins) with a spinning badge, fanfare and confetti; "🏅 My badges" shelf on the map. Challenges don't change the place's level.
+- ❓ "How it works" (js/explain.js) per place, from the play bar (any time) and the results card: plain-words idea, one everyday/nature example where it fits (Feynman-style, user's request), plus a grey "for grown-ups" note naming the method.
+- Trick Book: 11th card, Japanese line multiplication with an animated drawing; every card has a "❓ Why it works" line.
+- Repo: github.com/MaxGnesi/number-island (public).
+- Generators are checked for whole, non-negative answers (the test caught a 66.67 lake answer and a negative frog distance).
+
 ## 2026-12-09 — v0.3 German, smart ways, Trick Book
 - 🇩🇪/🇬🇧 language switch (all text bilingual, German notation · and : and decimal comma).
 - 🔁 "new puzzle" button in the play bar (user asked how to get out of / repeat a game).

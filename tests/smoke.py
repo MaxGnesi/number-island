@@ -16,6 +16,21 @@ only = sys.argv[1] if len(sys.argv) > 1 else None
 levels = [int(sys.argv[2])] if len(sys.argv) > 2 else [1, 2, 3, 4, 5]
 
 errors, ok, fail = [], 0, 0
+def challenges(pg, stations, levels, tag):
+    """🏅 every place's challenge: solve it, expect the result card and (first time, 3 stars) a badge."""
+    global ok, fail
+    for st in stations:
+        if only and st != only: continue
+        for lv in levels:
+            b0 = pg.evaluate(f"NI.S.badges['{st}'] || 0"); pg.evaluate(f"NI.S.levels['{st}'] = {lv}; NI.playChallenge('{st}')"); pg.wait_for_timeout(200)
+            if lv == levels[-1]: pg.screenshot(path=str(OUT / f"{tag}chal-{st}-L{lv}.png"))
+            n_err = len(errors); qs = pg.evaluate("NI.round.qs.map(q => [q.q, q.ans])"); pg.evaluate("NI.round.solve()")
+            try:
+                pg.wait_for_selector("#overlay:not(.hidden)", timeout=12000); b1 = pg.evaluate(f"NI.S.badges['{st}'] || 0")
+                good = len(errors) == n_err and b1 == b0 + 1 and all(isinstance(a, int) and a >= 0 for _, a in qs)
+            except Exception: good = False; b1 = None
+            if good: ok += 1; print(f"TEST ok   {tag}challenge {st} L{lv} badges={b1} {qs}")
+            else: fail += 1; print(f"TEST FAIL {tag}challenge {st} L{lv} qs={qs} errors={errors[n_err:]}"); pg.screenshot(path=str(OUT / f"FAIL-{tag}chal-{st}.png"))
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", args=["--use-angle=swiftshader", "--autoplay-policy=no-user-gesture-required"])
     pg = b.new_page(viewport={"width": 1280, "height": 860})
@@ -84,18 +99,34 @@ with sync_playwright() as p:
     if not only or only == "dojo":
         pg.evaluate("NI.S.levels.dojo = 2; NI.playStation('dojo')"); pg.wait_for_timeout(200); n_err = len(errors)
         pg.click("text=📖 Trick Book"); pg.wait_for_timeout(200); cards = pg.locator(".tcard").count(); pg.screenshot(path=str(OUT / "dojo-book.png"))
-        for n in range(10): pg.evaluate(f"NI.round.openCard({n})"); pg.wait_for_timeout(150)
+        for n in range(11): pg.evaluate(f"NI.round.openCard({n})"); pg.wait_for_timeout(150)
+        pg.evaluate("NI.round.openCard(10)"); pg.wait_for_timeout(5500); pg.screenshot(path=str(OUT / "dojo-card-lines.png"))
         pg.evaluate("NI.round.openCard(8)"); pg.wait_for_timeout(4500); pg.screenshot(path=str(OUT / "dojo-card-sq5.png"))
         pg.click("text=🥋 Practise this trick"); pg.wait_for_timeout(200)
         qs = pg.evaluate("NI.round.qs.map(q => q.q)")
         pg.evaluate("NI.round.solve()")
-        try: pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000); good = cards == 10 and len(errors) == n_err and all(q.split(" × ")[0] == q.split(" × ")[1] for q in qs)
+        try: pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000); good = cards == 11 and len(errors) == n_err and all(q.split(" × ")[0] == q.split(" × ")[1] for q in qs)
         except Exception: good = False
         if good: ok += 1; print(f"TEST ok   dojo trick book: {cards} cards, practise {qs}")
         else: fail += 1; print(f"TEST FAIL dojo trick book cards={cards} qs={qs} errors={errors[n_err:]}")
         pg.evaluate("NI.playStation('frog')"); pg.wait_for_timeout(150); t1 = pg.evaluate("NI.cur.token"); pg.click("#againBtn"); pg.wait_for_timeout(150)
         if pg.evaluate("NI.cur.token") == t1 + 1 and pg.evaluate("NI.cur.id") == "frog": ok += 1; print("TEST ok   🔁 new puzzle button")
         else: fail += 1; print("TEST FAIL 🔁 button")
+    challenges(pg, stations, (2, 4), "")
+    # ❓ explanations: every place has one; it opens over a running round and closes again
+    bad = []
+    for st in stations:
+        if only and st != only: continue
+        pg.evaluate(f"NI.S.levels['{st}'] = 3; NI.playStation('{st}')"); pg.wait_for_timeout(150); pg.click("#whyBtn"); pg.wait_for_timeout(150)
+        if st in ("dojo", "lake"): pg.screenshot(path=str(OUT / f"explain-{st}.png"))
+        n = pg.evaluate("document.querySelectorAll('#explain:not(.hidden) .ex-card p').length"); pg.click("#explain .ex-card button"); pg.wait_for_timeout(100)
+        if n < 3 or pg.evaluate("!document.querySelector('#explain').classList.contains('hidden')"): bad.append(st)
+    if not bad: ok += 1; print("TEST ok   ❓ explanations for every place")
+    else: fail += 1; print(f"TEST FAIL ❓ explanations {bad}")
+    pg.evaluate("NI.showMap()"); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / "map-badges.png"))
+    shelf = pg.evaluate("document.querySelectorAll('#badgeShelf .shelf-b').length")
+    if only or shelf == len(stations): ok += 1; print(f"TEST ok   badge shelf shows {shelf}")
+    else: fail += 1; print(f"TEST FAIL badge shelf {shelf}")
     # German pass: click the real language button, then play every station once at levels 1, 3, 5
     if not only:
         pg.evaluate("NI.showMap()"); pg.click("#map .langBtn"); pg.wait_for_timeout(200)
@@ -108,6 +139,7 @@ with sync_playwright() as p:
                 pg.evaluate("NI.round.solve()")
                 try: pg.wait_for_selector("#overlay:not(.hidden)", timeout=20000); assert len(errors) == n_err; ok += 1; print(f"TEST ok   DE {st} L{lv}")
                 except Exception: fail += 1; print(f"TEST FAIL DE {st} L{lv} errors={errors[n_err:]}")
+        challenges(pg, stations, (1, 5), "DE ")
         pg.evaluate("NI.showMap()"); pg.click("#map .langBtn"); pg.wait_for_timeout(200)
     pg.evaluate("NI.showMap()"); pg.wait_for_timeout(200)
     if pg.evaluate("document.querySelectorAll('button.station').length") == 9: ok += 1; print("TEST ok   unlock: all 9 open after many stars")
