@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81d4fa"/><stop offset="1" stop-color="#0288d1"/></linearGradient>
+    <radialGradient id="body" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9ccc65"/><stop offset="1" stop-color="#43a047"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <!-- floating numbers -->
+  <g font-family="Arial Rounded MT Bold, Nunito, Arial, sans-serif" font-weight="900" fill="#fff" opacity=".9">
+    <text x="52" y="110" font-size="64" transform="rotate(-14 52 110)">2</text>
+    <text x="120" y="70" font-size="44" transform="rotate(10 120 70)">×</text>
+    <text x="330" y="78" font-size="50" transform="rotate(12 330 78)">7</text>
+    <text x="40" y="215" font-size="40" transform="rotate(-8 40 215)">½</text>
+  </g>
+  <!-- island + waves -->
+  <path d="M30 455 q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#e1f5fe" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="250" cy="430" rx="200" ry="50" fill="#ffe0a3"/>
+  <ellipse cx="250" cy="418" rx="170" ry="34" fill="#9ccc65"/>
+  <!-- palm -->
+  <path d="M420 420 q-6 -70 8 -130" stroke="#8d6e63" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <g fill="#2e7d32"><path d="M428 292 q-50 -20 -80 10 q40 -5 80 -10z"/><path d="M428 292 q50 -25 75 8 q-40 -8 -75 -8z"/><path d="M428 292 q-10 -50 20 -70 q-5 35 -20 70z"/></g>
+  <!-- frog body -->
+  <ellipse cx="220" cy="345" rx="135" ry="92" fill="url(#body)" stroke="#2e7d32" stroke-width="10"/>
+  <ellipse cx="220" cy="375" rx="80" ry="48" fill="#dcedc8"/>
+  <!-- feet -->
+  <g fill="#43a047" stroke="#2e7d32" stroke-width="8"><ellipse cx="120" cy="425" rx="48" ry="18"/><ellipse cx="320" cy="425" rx="48" ry="18"/></g>
+  <!-- eye bumps + googly eyes (looking different ways = silly) -->
+  <circle cx="158" cy="250" r="58" fill="url(#body)" stroke="#2e7d32" stroke-width="10"/>
+  <circle cx="282" cy="250" r="58" fill="url(#body)" stroke="#2e7d32" stroke-width="10"/>
+  <circle cx="158" cy="245" r="44" fill="#fff" stroke="#263238" stroke-width="5"/>
+  <circle cx="282" cy="245" r="44" fill="#fff" stroke="#263238" stroke-width="5"/>
+  <circle cx="142" cy="230" r="19" fill="#263238"/><circle cx="136" cy="224" r="6" fill="#fff"/>
+  <circle cx="300" cy="262" r="19" fill="#263238"/><circle cx="294" cy="256" r="6" fill="#fff"/>
+  <!-- wonky graduation cap -->
+  <g transform="rotate(-18 220 180)">
+    <rect x="182" y="170" width="76" height="34" rx="6" fill="#263238"/>
+    <polygon points="220,138 312,170 220,202 128,170" fill="#37474f" stroke="#263238" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M220 170 L292 182 L292 228" stroke="#ffca28" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="292" cy="232" r="10" fill="#ffca28"/>
+  </g>
+  <!-- grin + long tongue catching a plus -->
+  <path d="M130 330 q90 70 180 0" stroke="#1b5e20" stroke-width="9" fill="#2e7d32" stroke-linecap="round"/>
+  <path d="M300 334 C 360 320, 380 240, 400 190" stroke="#ff6f91" stroke-width="20" fill="none" stroke-linecap="round"/>
+  <circle cx="408" cy="160" r="50" fill="#ffca28" stroke="#ff8f00" stroke-width="8"/>
+  <path d="M408 132 v56 M380 160 h56" stroke="#e65100" stroke-width="16" stroke-linecap="round"/>
+  <!-- cheeks -->
+  <circle cx="118" cy="318" r="14" fill="#ff8a80" opacity=".7"/><circle cx="318" cy="318" r="12" fill="#ff8a80" opacity=".7"/>
+</svg>

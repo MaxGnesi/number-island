@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Number Island</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="icons/icon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+</head>
+<body>
+<div id="app">
+
+  <!-- Title: pick who is playing (age band sets the starting level of every station) -->
+  <section id="title" class="screen">
+    <h1 class="logo">Number Island</h1>
+    <button class="langBtn title-lang">🇩🇪 Deutsch</button>
+    <div class="logo-sub" data-de="🦜 Pips Mathe-Abenteuer">🦜 Pip's math adventure</div>
+    <div id="continueBox"></div>
+    <p class="ask" data-de="Wer spielt?">Who's playing?</p>
+    <div class="bands">
+      <button class="band" data-band="seed" data-de="🌱<b>6–7 Jahre</b><span>Zählen &amp; kleine Summen</span>">🌱<b>Ages 6–7</b><span>counting &amp; small sums</span></button>
+      <button class="band" data-band="sprout" data-de="🌿<b>8–9 Jahre</b><span>Einmaleins &amp; größere Zahlen</span>">🌿<b>Ages 8–9</b><span>tables &amp; bigger numbers</span></button>
+      <button class="band" data-band="tree" data-de="🌳<b>10–11 Jahre</b><span>Rechentricks, Brüche &amp; Flächen</span>">🌳<b>Ages 10–11</b><span>tricks, fractions &amp; area</span></button>
+    </div>
+  </section>
+
+  <!-- Island hub: 5 stations + decorations unlocked by stars -->
+  <section id="map" class="screen">
+    <div class="topbar">
+      <button id="homeBtn" title="Change player">🏠</button>
+      <div class="stars-pill">⭐ <span id="mapStars">0</span></div>
+      <div id="nextGift"></div>
+      <button class="langBtn">🇩🇪 Deutsch</button>
+      <button id="soundBtn" title="Sound">🔊</button>
+    </div>
+    <div id="island"><div class="land"></div><div class="land2"></div></div>
+  </section>
+
+  <!-- A station round is built into #stage by js/<station>.js -->
+  <section id="play" class="screen">
+    <div class="topbar">
+      <button id="backBtn" title="Back to the island">🏝️</button>
+      <button id="againBtn" title="New puzzle, same place">🔁</button>
+      <div id="playTitle"></div>
+      <div id="levelDots"></div>
+      <button class="langBtn">🇩🇪 Deutsch</button>
+      <div class="stars-pill">⭐ <span id="playStars">0</span></div>
+    </div>
+    <div id="stage"></div>
+  </section>
+
+  <div id="pip"><div id="pipBubble"></div><div class="pip-face">🦜</div></div>
+
+  <div id="overlay" class="hidden">
+    <div class="card">
+      <div id="resStars"></div>
+      <div id="resNote"></div>
+      <div id="resExtra"></div>
+      <div class="btns">
+        <button id="resNext" class="big go" data-de="▶ Nächste Runde">▶ Next round</button>
+        <button id="resMap" class="big" data-de="🏝️ Insel">🏝️ Island</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/frog.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/dock.js"></script>
+<script src="js/pizza.js"></script>
+<script src="js/dojo.js"></script>
+<script src="js/pipes.js"></script>
+<script src="js/lake.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/seesaw.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
