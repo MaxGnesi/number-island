@@ -28,7 +28,7 @@ button.go { background: var(--go); color: #fff; }
 .ask { font-size: 1.4rem; font-weight: 800; }
 .bands { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; padding: 0 12px; }
 .band { display: flex; flex-direction: column; align-items: center; font-size: 3rem; width: 210px; padding: 18px; background: var(--card); }
-.band b { font-size: 1.4rem; } .band span { font-size: .95rem; font-weight: 600; color: #666; }
+.band b { font-size: 1.4rem; } .band span { font-size: .95rem; font-weight: 600; color: #666; } .band small { font-size: .8rem; font-weight: 600; color: #999; margin-top: 2px; }
 
 /* ---------- island ---------- */
 #island { position: relative; width: min(96vw, 1050px, (100vh - 250px) * 1.6); aspect-ratio: 16 / 10; border-radius: 30px; overflow: hidden;

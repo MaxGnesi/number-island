@@ -6,6 +6,7 @@
 // Three tiers: tiny (level 1, ages 6–7), easy (level 2) and hard (level 3–5). Each generator returns { q, ans, steps, pic? }.
 (function () {
   const P = (n, e) => e.repeat(Math.min(n, 12));
+  const G = n => n <= 15 ? "💎".repeat(n) : `💎×${n}`;   // the real number of gems — never one 💎 standing for many
   const C = {
     frog: {
       tiny: [   // level 1 (ages 6–7): numbers within 20, one idea at a time
@@ -51,17 +52,17 @@
       ] },
     dock: {
       tiny: [   // level 1 (ages 6–7): numbers within 20, one idea at a time
-        () => { const e = rand(2, 5); return { pic: "🧰🧰 💎", q: L(`${2 * e} gems are shared fairly into 2 chests. How many gems in each chest?`, `${2 * e} Edelsteine kommen gerecht in 2 Truhen. Wie viele sind in jeder Truhe?`), ans: e, steps: [L(`Half of ${2 * e}`, `Die Hälfte von ${2 * e}`), `${e} + ${e} = ${2 * e}`] }; },
-        () => { const k = rand(2, 3), e = rand(2, 3); return { pic: P(k, "🏴‍☠️") + " 💎", q: L(`${k} pirates each get ${e} gems. How many gems is that?`, `${k} Piraten bekommen je ${e} Edelsteine. Wie viele Edelsteine sind das?`), ans: k * e, steps: [Array(k).fill(e).join(" + ") + ` = ${k * e}`] }; },
+        () => { const e = rand(2, 5); return { pic: G(2 * e) + " ➡️ 🧰🧰", q: L(`${2 * e} gems are shared fairly into 2 chests. How many gems in each chest?`, `${2 * e} Edelsteine kommen gerecht in 2 Truhen. Wie viele sind in jeder Truhe?`), ans: e, steps: [L(`Half of ${2 * e}`, `Die Hälfte von ${2 * e}`), `${e} + ${e} = ${2 * e}`] }; },
+        () => { const k = rand(2, 3), e = rand(2, 3); return { pic: Array.from({ length: k }, () => "🏴‍☠️" + G(e)).join("  "), q: L(`${k} pirates each get ${e} gems. How many gems is that?`, `${k} Piraten bekommen je ${e} Edelsteine. Wie viele Edelsteine sind das?`), ans: k * e, steps: [Array(k).fill(e).join(" + ") + ` = ${k * e}`] }; },
       ],
       easy: [
-        () => { const k = rand(2, 3), e = rand(2, 4), x = rand(1, 3); return { pic: P(k, "🧰") + " 💎", q: L(`${k * e} gems are shared fairly into ${k} chests. Then each chest gets ${x} more. How many gems are in one chest?`, `${k * e} Edelsteine werden gerecht auf ${k} Truhen verteilt. Dann bekommt jede Truhe noch ${x} dazu. Wie viele sind in einer Truhe?`), ans: e + x, steps: [`${k * e} ÷ ${k} = ${e}`, `${e} + ${x} = ${e + x}`] }; },
-        () => { const n = rand(2, 7) * 2 + 1; return { pic: "🏴‍☠️🏴‍☠️ 💎", q: L(`2 pirates share ${n} gems fairly. The leftover gem goes to the parrot. How many does each pirate get?`, `2 Piraten teilen ${n} Edelsteine gerecht. Der übrige geht an den Papagei. Wie viele bekommt jeder Pirat?`), ans: (n - 1) / 2, steps: [L(`The parrot takes 1: ${n} − 1 = ${n - 1}`, `Der Papagei nimmt 1: ${n} − 1 = ${n - 1}`), `${n - 1} ÷ 2 = ${(n - 1) / 2}`] }; },
+        () => { const k = rand(2, 3), e = rand(2, 4), x = rand(1, 3); return { pic: G(k * e) + " ➡️ " + P(k, "🧰"), q: L(`${k * e} gems are shared fairly into ${k} chests. Then each chest gets ${x} more. How many gems are in one chest?`, `${k * e} Edelsteine werden gerecht auf ${k} Truhen verteilt. Dann bekommt jede Truhe noch ${x} dazu. Wie viele sind in einer Truhe?`), ans: e + x, steps: [`${k * e} ÷ ${k} = ${e}`, `${e} + ${x} = ${e + x}`] }; },
+        () => { const n = rand(2, 7) * 2 + 1; return { pic: G(n) + " ➡️ 🏴‍☠️🏴‍☠️ 🦜", q: L(`2 pirates share ${n} gems fairly. The leftover gem goes to the parrot. How many does each pirate get?`, `2 Piraten teilen ${n} Edelsteine gerecht. Der übrige geht an den Papagei. Wie viele bekommt jeder Pirat?`), ans: (n - 1) / 2, steps: [L(`The parrot takes 1: ${n} − 1 = ${n - 1}`, `Der Papagei nimmt 1: ${n} − 1 = ${n - 1}`), `${n - 1} ÷ 2 = ${(n - 1) / 2}`] }; },
       ],
       hard: [
-        () => { const k = rand(4, 7), e = rand(8, 13), r = rand(1, k - 1), n = k * e + r; return { pic: "🧰 💎 🦜", q: L(`${n} gems are shared into ${k} chests, the same in each. Leftovers go to the parrot. How many gems does the parrot get?`, `${n} Edelsteine kommen gerecht in ${k} Truhen. Was übrig bleibt, bekommt der Papagei. Wie viele bekommt der Papagei?`), ans: r, steps: [L(`${k} × ${e} = ${k * e} fits`, `${k} × ${e} = ${k * e} passt`), `${n} − ${k * e} = ${r}`] }; },
+        () => { const k = rand(4, 7), e = rand(8, 13), r = rand(1, k - 1), n = k * e + r; return { pic: G(n) + " ➡️ " + P(k, "🧰") + " 🦜", q: L(`${n} gems are shared into ${k} chests, the same in each. Leftovers go to the parrot. How many gems does the parrot get?`, `${n} Edelsteine kommen gerecht in ${k} Truhen. Was übrig bleibt, bekommt der Papagei. Wie viele bekommt der Papagei?`), ans: r, steps: [L(`${k} × ${e} = ${k * e} fits`, `${k} × ${e} = ${k * e} passt`), `${n} − ${k * e} = ${r}`] }; },
         () => { const cap = pick([6, 8, 10]), boats = rand(4, 7), n = cap * (boats - 1) + rand(1, cap - 1); return { pic: "⛵ 🏴‍☠️", q: L(`A boat holds ${cap} pirates. ${n} pirates must cross the sea. How many boats are needed?`, `Ein Boot fasst ${cap} Piraten. ${n} Piraten müssen übers Meer. Wie viele Boote braucht man?`), ans: boats, steps: [L(`${boats - 1} boats carry ${cap * (boats - 1)} pirates`, `${boats - 1} Boote bringen ${cap * (boats - 1)} Piraten`), L(`${n - cap * (boats - 1)} are still waiting — they need one more boat!`, `${n - cap * (boats - 1)} warten noch — sie brauchen noch ein Boot!`), L(`${boats} boats`, `${boats} Boote`)] }; },
-        () => { const c = pick([2, 4]), g = rand(11, 25) * 2, s = 2; return { pic: P(c, "🧰"), q: L(`${c} chests have ${g} gems each. Two ships share all the gems fairly. How many does each ship get?`, `${c} Truhen haben je ${g} Edelsteine. Zwei Schiffe teilen alle gerecht. Wie viele bekommt jedes Schiff?`), ans: c * g / s, steps: [L(`All gems: ${c} × ${g} = ${c * g}`, `Alle: ${c} × ${g} = ${c * g}`), `${c * g} ÷ 2 = ${c * g / 2}`] }; },
+        () => { const c = pick([2, 4]), g = rand(11, 25) * 2, s = 2; return { pic: Array.from({ length: c }, () => "🧰" + G(g)).join(" ") + " ➡️ ⛵⛵", q: L(`${c} chests have ${g} gems each. Two ships share all the gems fairly. How many does each ship get?`, `${c} Truhen haben je ${g} Edelsteine. Zwei Schiffe teilen alle gerecht. Wie viele bekommt jedes Schiff?`), ans: c * g / s, steps: [L(`All gems: ${c} × ${g} = ${c * g}`, `Alle: ${c} × ${g} = ${c * g}`), `${c * g} ÷ 2 = ${c * g / 2}`] }; },
       ] },
     dojo: {
       tiny: [   // level 1 (ages 6–7): numbers within 20, one idea at a time

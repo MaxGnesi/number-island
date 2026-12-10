@@ -1,5 +1,14 @@
 # Changelog (newest first) — add an entry for every working session
 
+## 2026-12-10 — v0.8.1 fixes from play-testing
+- 🐙 Octopus Pipes: while dragging, only the start bubble's ring lights up. Before, the twin's ring lit up too, which gave the answer away.
+- ⚓ Dock story problems: the picture shows the real number of gems on the dock beside empty chests (`G(n)` in challenge.js: up to 15 drawn as 💎, more as 💎×n). Before, a single 💎 stood for any number.
+- 🐸 Frog: mixed hops (an overshoot, then a fix) are explained.
+  - The hop line shows where the frog lands after each hop: `98 −20 → 78 −10 → 68 +1 → 69 +1 → 70`.
+  - The result adds `story()`: "You jumped back 30 — that's 2 too far — then forward 2: 98 − 30 + 2 = 70".
+  - Bug fix: in subtraction the splash message said "hop back", but the fix is a hop forward (+). It now names the right direction and sign.
+- The age bands are shown as classes ("Class 1–2 / 3–4 / 5–6", DE "Klasse …"), with "about age …" as a small hint, because school starts at different ages in different countries. The band ids (seed/sprout/tree) and the save are unchanged.
+
 ## 2026-12-10 — v0.8 👩‍🏫 teacher mode, SVG island, teacher guide
 - Teacher mode (`S.teacher`): turn it on with the switch on the title screen or `?teacher=1` (`?teacher=0` turns it off). It gives:
   - every place unlocked;

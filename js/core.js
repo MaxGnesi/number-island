@@ -31,7 +31,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 function shake(node) { node.classList.remove("shake"); void node.offsetWidth; node.classList.add("shake"); }
 
 // ---------- game data ----------
-const BANDS = { seed: { get label() { return L("🌱 Ages 6–7", "🌱 6–7 Jahre"); }, start: 1 }, sprout: { get label() { return L("🌿 Ages 8–9", "🌿 8–9 Jahre"); }, start: 2 }, tree: { get label() { return L("🌳 Ages 10–11", "🌳 10–11 Jahre"); }, start: 3 } };
+const BANDS = { seed: { get label() { return L("🌱 Class 1–2", "🌱 Klasse 1–2"); }, start: 1 }, sprout: { get label() { return L("🌿 Class 3–4", "🌿 Klasse 3–4"); }, start: 2 }, tree: { get label() { return L("🌳 Class 5–6", "🌳 Klasse 5–6"); }, start: 3 } };
 const STATIONS = {};                                   // filled by js/<station>.js: { id, get name(), emoji, x, y, get blurb(), start(stage, level, api) }
 const STATION_ORDER = ["frog", "pizza", "tiles", "clock", "seesaw", "dock", "dojo", "pipes", "lake"];
 // places open gradually by total stars — same rule for every age, so little ones move on too.

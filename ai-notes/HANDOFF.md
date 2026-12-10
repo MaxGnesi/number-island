@@ -61,7 +61,7 @@ Stars unlock decorations on the island (🌴 ⛵ 🐢 … 🐉).
 - Adaptive difficulty is in `finish()` in core.js:
   - Two 3-star rounds in a row → level +1.
   - Two 1-star rounds in a row → level −1.
-  - The age band sets the starting level: seed 1, sprout 2, tree 3.
+  - The band sets the starting level: seed 1, sprout 2, tree 3. The UI labels the bands as classes (Class 1–2, 3–4, 5–6), with the age as a hint.
 - Star rule of thumb:
   - 3 = right first time, or with the efficient strategy (fewest hops or deals, a smart split).
   - 2 = one slip, or used the hint.

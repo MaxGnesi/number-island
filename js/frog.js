@@ -91,12 +91,19 @@
       busy = true; const from = pos, to = pos + c; computeW(to); draw(false); sfx.hop();
       await animateFrog(from, to); hops.push(c); pos = to; draw(false); busy = false; afterHop();
     }
-    function info() { setText(hopInfo, hops.length ? `${pl(hops.length, "hop", "hops", "Sprung", "Sprünge")}: ${hops.map(fmt).join(" ")}` : ""); }
+    function info() { const P = positions(); setText(hopInfo, hops.length ? `${pl(hops.length, "hop", "hops", "Sprung", "Sprünge")}:  ${R.start} ` + hops.map((c, i) => `${fmt(c)} → ${P[i + 1]}`).join("  ") : ""); }   // where the frog lands after every hop
+    // mixed hops (overshoot, then fix): "back 30 — 2 too far — then forward 2: 98 − 30 + 2 = 70"
+    function story() {
+      const back = -hops.filter(c => c < 0).reduce((a, b) => a + b, 0), fwd = hops.filter(c => c > 0).reduce((a, b) => a + b, 0);
+      if (!back || !fwd) return "";
+      if (R.mode === "back") return L(`You jumped back ${back} — that's ${fwd} too far — then forward ${fwd}: ${R.start} − ${back} + ${fwd} = ${R.target}.`, `Du bist ${back} zurückgesprungen — ${fwd} zu weit — dann ${fwd} vor: ${R.start} − ${back} + ${fwd} = ${R.target}.`) + " ";
+      return L(`You jumped forward ${fwd} — that's ${back} too far — then back ${back}: ${R.start} + ${fwd} − ${back} = ${R.target}.`, `Du bist ${fwd} vorgesprungen — ${back} zu weit — dann ${back} zurück: ${R.start} + ${fwd} − ${back} = ${R.target}.`) + " ";
+    }
     function afterHop() {
       info();
       if (pos === R.target) return win();
       const off = (pos - R.target) * (R.mode === "back" ? -1 : 1);
-      if (off > 0) { sfx.splash(); api.say(L(`Splash! ${off} too far — hop back ${off}.`, `Platsch! ${off} zu weit — spring ${off} zurück.`)); }
+      if (off > 0) { sfx.splash(); api.say(R.mode === "back" ? L(`Splash! ${off} too far — hop forward ${off} (+${off}).`, `Platsch! ${off} zu weit — spring ${off} vor (+${off}).`) : L(`Splash! ${off} too far — hop back ${off} (−${off}).`, `Platsch! ${off} zu weit — spring ${off} zurück (−${off}).`)); }
       else if (hops.length === opt + 4) api.say(L("Tip: big jumps first, then fix it with small ones!", "Tipp: Erst große Sprünge, dann mit kleinen genau treffen!"));
     }
     function undo() { if (busy || won || !hops.length) return; sfx.click(); hops.pop(); pos = positions().pop(); computeW(); draw(false); info(); }
@@ -104,7 +111,7 @@
       won = true; sfx.good(); cardRow.querySelectorAll("button").forEach(b => b.disabled = true);
       const stars = hops.length <= opt ? 3 : hops.length <= opt + 2 ? 2 : 1;
       const tip = hops.length <= opt ? L(`⚡ Shortcut star — only ${pl(hops.length, "hop", "hops", "Sprung", "Sprünge")}!`, `⚡ Abkürzungs-Stern — nur ${pl(hops.length, "hop", "hops", "Sprung", "Sprünge")}!`) : L(`Pip's shortcut: ${best.map(fmt).join(" ")} (${pl(opt, "hop", "hops", "Sprung", "Sprünge")}).`, `Pips Abkürzung: ${best.map(fmt).join(" ")} (${pl(opt, "hop", "hops", "Sprung", "Sprünge")}).`);
-      if (R.mode !== "up") { setText(ans, ` = ${R.target}`); draw(true); api.later(900, () => api.finish(stars, `${R.text} = ${R.target}. ${tip}`)); return; }
+      if (R.mode !== "up") { setText(ans, ` = ${R.target}`); draw(true); api.later(900, () => api.finish(stars, `${R.text} = ${R.target}. ${story()}${tip}`)); return; }
       api.say(L(`You made it! Now add up your jumps: ${hops.map(fmt).join(" ")}`, `Geschafft! Jetzt rechne deine Sprünge zusammen: ${hops.map(fmt).join(" ")}`));
       kp = keypad(side, { label: `${R.text} =`, onEnter: v => {
         if (v === R.target - R.start) { kp.lock(); setText(ans, ` = ${v}`); sfx.good(); api.later(700, () => api.finish(stars - Math.min(tries, 1), L(`${R.text} = ${v}. You counted up like a shopkeeper! ${tip}`, `${R.text} = ${v}. Du hast hochgezählt wie ein Kaufmann! ${tip}`))); }

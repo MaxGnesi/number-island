@@ -83,7 +83,7 @@
       paths.forEach((pth, p) => { if (!pth || pth.length < 2) return;
         sv("polyline", { points: pth.map(([x, y]) => `${x * CS + CS / 2},${y * CS + CS / 2}`).join(" "), fill: "none", stroke: COLS[p], "stroke-width": done[p] ? 30 : 24, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: done[p] ? 1 : 0.8 }, svg); });
       for (const [k, e] of ends) {
-        const [x, y] = k.split(",").map(Number), lab = twins[e.pair][e.side], g = sv("g", {}, svg), on = paths[e.pair] && (done[e.pair] || (drag && drag.pair === e.pair));
+        const [x, y] = k.split(",").map(Number), lab = twins[e.pair][e.side], g = sv("g", {}, svg), on = paths[e.pair] && (done[e.pair] || (drag && drag.pair === e.pair && paths[e.pair][0].join() === k));   // only the start bubble glows — never give away the twin
         sv("circle", { cx: x * CS + CS / 2, cy: y * CS + CS / 2, r: CS * 0.44, fill: done[e.pair] ? COLS[e.pair] : "#fffde7", stroke: on ? COLS[e.pair] : "#ffffff", "stroke-width": 6 }, g);
         const fs = lab.length <= 2 ? 40 : lab.length <= 4 ? 30 : lab.length <= 6 ? 23 : 19;
         svText(g, x * CS + CS / 2, y * CS + CS / 2 + fs * 0.35, lab, { "font-size": fs, "font-weight": 800, fill: done[e.pair] ? "#fff" : "#263238" });

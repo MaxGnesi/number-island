@@ -48,7 +48,7 @@ Choose **Level 1–5** at the top, or **👤 own** for each child's own level.
 - **Trick Book** (🥋 Shortcut Dojo → 📖): 31 mental-maths tricks, including tricks from around the world:
   🇩🇪 Gauss, 🇪🇬 Egyptian doubling, 🇮🇹 lattice, 🇮🇳 Vedic, 🇯🇵 abacus and lines, 🇬🇷 odd squares. Each one has an animated example.
 - **Languages:** English and German. In German it uses German school notation (3 · 4, 12 : 3, 1,5).
-- **Progress** is saved per browser. 🏠 on the island changes the age group.
+- **Progress** is saved per browser. 🏠 on the island changes the class (Class 1–2, 3–4, 5–6; the age is shown as a hint, because school starts at different ages in different countries).
 - **Offline:** save the page, or download the project from GitHub and open `index.html`.
 
 ---
@@ -102,5 +102,5 @@ Wählen Sie oben **Stufe 1–5** oder **👤 eigene** für die Stufe des jeweili
 - **Trickbuch** (🥋 Trick-Dojo → 📖): 31 Kopfrechentricks, auch Tricks aus aller Welt:
   🇩🇪 Gauß, 🇪🇬 ägyptisches Verdoppeln, 🇮🇹 Gitter, 🇮🇳 vedisch, 🇯🇵 Abakus und Linien, 🇬🇷 ungerade Quadrate. Zu jedem gibt es ein animiertes Beispiel.
 - **Sprachen:** Englisch und Deutsch. Auf Deutsch mit deutscher Schreibweise (3 · 4, 12 : 3, 1,5).
-- **Fortschritt** wird pro Browser gespeichert. 🏠 auf der Insel wechselt die Altersgruppe.
+- **Fortschritt** wird pro Browser gespeichert. 🏠 auf der Insel wechselt die Klassenstufe.
 - **Offline:** Seite speichern, oder das Projekt von GitHub herunterladen und `index.html` öffnen.
