@@ -52,6 +52,28 @@
       ["Try it: push a door near its hinges — hard! Push near the handle — easy. Scissors, bottle openers and wheelbarrows are levers too. Archimedes said: give me a lever long enough and I'll move the world.", "Probier's aus: Drück eine Tür nahe an den Scharnieren — schwer! Nahe an der Klinke — leicht. Scheren, Flaschenöffner und Schubkarren sind auch Hebel. Archimedes sagte: Gebt mir einen langen Hebel, und ich bewege die Welt."]],
       g: ["The law of the lever (moments): w₁ × d₁ = w₂ × d₂. The plank tilts live, so children see 'too heavy / too light' instead of being marked wrong.", "Das Hebelgesetz (Drehmomente): G₁ × a₁ = G₂ × a₂. Die Wippe kippt live — Kinder sehen 'zu schwer / zu leicht', statt eine Fehlermeldung zu bekommen."] },
   };
+  // 👩‍🏫 for teachers: which shortcut fits which numbers — "look at the numbers BEFORE you calculate" (shown in the grown-ups part)
+  const ADDSUB = [
+    [["Adding a …8 or …9 (48 + 29)", "Plus …8 oder …9 (48 + 29)"], ["round up & give back: + 30 − 1", "aufrunden & zurückgeben: + 30 − 1"]],
+    [["Numbers close together (83 − 78)", "Zahlen nah beieinander (83 − 78)"], ["count up like a shopkeeper: 78 → 80 → 83", "ergänzen wie im Laden: 78 → 80 → 83"]],
+    [["Taking away a …8 or …9 (83 − 29)", "Minus …8 oder …9 (83 − 29)"], ["move both: 84 − 30", "beide verschieben: 84 − 30"]],
+    [["From 100 or 1000 (1000 − 364)", "Von 100 oder 1000 (1000 − 364)"], ["all from 9: 999 − 363", "alle von 9: 999 − 363"]],
+    [["Anything else (47 + 36)", "Alles andere (47 + 36)"], ["left to right: tens, then ones", "von links nach rechts: Zehner, dann Einer"]]];
+  const MUL = [
+    [["Near a ten (7 × 19)", "Nah an einem Zehner (7 · 19)"], ["round up & take away: 7 × 20 − 7", "aufrunden & abziehen: 7 · 20 − 7"]],
+    [["One even, one ends in 5 (14 × 5, 16 × 25)", "Eine gerade, eine mit 5 am Ende (14 · 5, 16 · 25)"], ["halve & double: 7 × 10", "halbieren & verdoppeln: 7 · 10"]],
+    [["Anything else (6 × 14)", "Alles andere (6 · 14)"], ["split at 10: 6 × 10 + 6 × 4", "bei 10 zerlegen: 6 · 10 + 6 · 4"]]];
+  const DIV = [
+    [["÷ 2, 4 or 8 (96 ÷ 4)", ": 2, 4 oder 8 (96 : 4)"], ["halve, and halve again: 48 → 24", "halbieren, nochmal halbieren: 48 → 24"]],
+    [["÷ 5 (85 ÷ 5)", ": 5 (85 : 5)"], ["double, then ÷ 10: 170 ÷ 10", "verdoppeln, dann : 10: 170 : 10"]],
+    [["Both even (72 ÷ 6)", "Beide gerade (72 : 6)"], ["halve both: 36 ÷ 3", "beide halbieren: 36 : 3"]],
+    [["Big number (156 ÷ 6)", "Große Zahl (156 : 6)"], ["big chunks first: 20 × 6 = 120, 36 left = 6 × 6 → 26", "große Portionen zuerst: 20 · 6 = 120, Rest 36 = 6 · 6 → 26"]]];
+  const PICK = {
+    frog: { rows: ADDSUB, ask: ["Don't calculate yet — just look. Is the gap small? Is one number close to a round ten?", "Noch nicht rechnen — nur schauen. Ist der Abstand klein? Ist eine Zahl nah an einem Zehner?"] },
+    tiles: { rows: MUL, ask: ["Don't calculate yet — look at the two numbers. Which shortcut would you pick, and why?", "Noch nicht rechnen — schau dir die zwei Zahlen an. Welche Abkürzung nimmst du, und warum?"] },
+    dock: { rows: DIV, ask: ["Can I halve? Is it a 5? What big chunk can I take first?", "Kann ich halbieren? Ist es eine 5? Welche große Portion kann ich zuerst nehmen?"] },
+    dojo: { rows: [...ADDSUB, ...MUL, ...DIV], ask: ["Before anyone calculates: \"Which trick fits these numbers?\" Let two children explain different choices.", "Bevor jemand rechnet: „Welcher Trick passt zu diesen Zahlen?“ Lass zwei Kinder verschiedene Wege erklären."] },
+  };
   function openExplain(id) {
     const x = X[id]; if (!x) return; const st = STATIONS[id], box = $("#explain"); box.innerHTML = "";
     const close = () => { sfx.click(); box.classList.add("hidden"); };
@@ -59,9 +81,12 @@
       el("h2", {}, `❓ ${st.emoji} ${L(...x.t)}`),
       ...x.p.map(p => el("p", {}, L(...p))),
       el("p", { class: "ex-grown" }, L("For grown-ups: ", "Für Erwachsene: "), L(...x.g)),
+      PICK[id] ? el("div", { class: "ex-pick" }, el("b", {}, L("👩‍🏫 Look at the numbers before you calculate:", "👩‍🏫 Erst die Zahlen anschauen, dann rechnen:")),
+        el("table", {}, ...PICK[id].rows.map(([w, t]) => el("tr", {}, el("td", {}, L(...w)), el("td", {}, "→ " + L(...t))))),
+        el("div", { class: "ex-ask" }, L("Ask the class: ", "Frag die Klasse: "), L(...PICK[id].ask))) : null,
       el("button", { class: "big go", onclick: close }, L("Got it! 👍", "Verstanden! 👍"))));
     box.onclick = e => { if (e.target === box) close(); };
     box.classList.remove("hidden"); sfx.click();
   }
-  window.EXPLAIN = { X, open: openExplain };
+  window.EXPLAIN = { X, PICK, open: openExplain };
 })();

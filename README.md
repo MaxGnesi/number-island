@@ -1,7 +1,11 @@
 # Number Island 🏝️
 
-A hands-on math game for ages 6–11: hop the frog along a number line, slice tile floors, share treasure,
-cut pizza fractions, learn mental-math tricks and join math twins with octopus pipes.
+A hands-on maths game for ages 6–11 (English / Deutsch). Children hop the frog along a number line, cut tile floors,
+share treasure, slice pizza fractions, balance a seesaw, set a clock, and learn mental-maths tricks from around the world.
+There is no multiple choice, no timers and no red ✗.
 
-Open `index.html` in any browser (works offline, touch and mouse). Test: `python3 tests/smoke.py`.
-AI assistants: start with `CLAUDE.md` → `ai-notes/HANDOFF.md`.
+▶ **Play:** https://maxgnesi.github.io/number-island/ · 👩‍🏫 **Teachers:** see [TEACHERS.md](TEACHERS.md) (classroom guide, EN/DE)
+
+- It runs in any browser, offline too: open `index.html`. No build step, no libraries, no accounts, and nothing is sent anywhere.
+- Test: `python3 tests/smoke.py` (Playwright + Chrome).
+- AI assistants: start with `CLAUDE.md` → `ai-notes/HANDOFF.md`.

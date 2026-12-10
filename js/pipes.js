@@ -26,6 +26,19 @@
       const [a, b] = pick([[1, 2], [2, 3], [3, 4], [2, 5], [3, 8], [5, 6]]), m = rand(2, 3); return [`${a}/${b}`, `${a * m}/${b * m}`, `f${a}/${b}`]; },
   };
 
+  // twins of ONE operation for the 📚 topic view (same [left, right, key] shape as TW)
+  const OP = {
+    add: lv => { if (lv >= 3) { const a = rand(21, 69), b = rand(1, 3) * 10 + pick([8, 9]), u = 10 - b % 10; return [`${a} + ${b}`, `${a - u} + ${b + u}`, a + b]; }
+      const n = lv === 1 ? rand(3, 10) : rand(11, 20), a = rand(1, n - 1); return [`${a} + ${n - a}`, String(n), n]; },
+    sub: lv => { if (lv >= 3) { const b = rand(1, 5) * 10 + pick([8, 9]), a = rand(b + 12, 99), u = 10 - b % 10; return [`${a} − ${b}`, `${a + u} − ${b + u}`, a - b]; }
+      const a = lv === 1 ? rand(5, 10) : rand(12, 30), b = rand(1, a - 1); return [`${a} − ${b}`, String(a - b), a - b]; },
+    mul: lv => { if (lv <= 2) { const a = pick([2, 5, 10]), b = rand(2, 10); return [`${a} × ${b}`, String(a * b), a * b]; }
+      if (lv === 3) { const n = rand(3, 9); return Math.random() < 0.5 ? [`9 × ${n}`, `${10 * n} − ${n}`, 9 * n] : [`${n} × 4`, `${2 * n} × 2`, 4 * n]; }
+      if (lv === 4) { const a = rand(11, 19), b = rand(3, 6); return [`${a} × ${b}`, String(a * b), a * b]; }
+      const a = rand(3, 12) * 2, b = pick([5, 15, 25]); return [`${a} × ${b}`, `${a / 2} × ${b * 2}`, a * b]; },
+    div: lv => { const k = lv <= 2 ? pick([2, 5, 10]) : rand(3, 9), q = lv <= 2 ? rand(2, 10) : rand(6, 15); return [`${k * q} ÷ ${k}`, String(q), q]; },
+    frac: lv => { const [a, b] = pick(lv <= 3 ? [[1, 2], [1, 3], [1, 4], [3, 4], [2, 3]] : [[1, 2], [2, 3], [3, 4], [2, 5], [3, 8], [5, 6], [1, 5]]), m = rand(2, lv <= 3 ? 3 : 4); return [`${a}/${b}`, `${a * m}/${b * m}`, `f${a}/${b}`]; },
+  };
   function generate(lv) {
     const [n, pairs] = SIZE[lv];
     for (let attempt = 0; attempt < 400; attempt++) {
@@ -50,9 +63,9 @@
     return generate(Math.max(1, lv - 1));
   }
 
-  function start(stage, lv, api) {
-    const { n, walks } = generate(lv), keys = new Set(), twins = [];
-    while (twins.length < walks.length) { const t = TW[lv](); if (!keys.has(String(t[2]))) { keys.add(String(t[2])); twins.push(t); } }
+  function start(stage, lv, api, op) {   // op: "add" | "sub" | "mul" | "div" | "frac" (📚 topic view), otherwise mixed by level
+    const { n, walks } = generate(lv), keys = new Set(), twins = [], gen = () => op ? OP[op](lv) : TW[lv]();
+    for (let guard = 0; twins.length < walks.length; guard++) { const t = guard < 300 ? gen() : TW[lv](); if (!keys.has(String(t[2]))) { keys.add(String(t[2])); twins.push(t); } }
     const ends = new Map();     // "x,y" -> { pair, side }
     walks.forEach((w, p) => { const flip = Math.random() < 0.5; ends.set(w[0].join(), { pair: p, side: flip ? 1 : 0 }); ends.set(w[w.length - 1].join(), { pair: p, side: flip ? 0 : 1 }); });
     const paths = walks.map(() => null), done = walks.map(() => false);

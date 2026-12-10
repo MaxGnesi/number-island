@@ -4,7 +4,8 @@
 (function () {
   const AREA = { 1: () => [rand(2, 4), rand(2, 5)], 2: () => [rand(2, 6), rand(3, 10)], 3: () => [rand(3, 9), rand(11, 19)], 4: () => [rand(3, 9), rand(12, 29)], 5: () => [rand(11, 19), rand(12, 19)] };
   const COLORS = ["#ffb74d", "#81c784", "#64b5f6", "#f06292"];
-  function start(stage, level, api) { return level >= 2 && Math.random() < 0.4 ? fence(stage, level, api) : area(stage, level, api); }
+  function start(stage, level, api, kind) {   // kind: "area" | "fence" (📚 topic view), otherwise 40% fence from level 2
+    return (kind ? kind === "fence" : level >= 2 && Math.random() < 0.4) ? fence(stage, level, api) : area(stage, level, api); }
 
   // ---------- area: r rows × c columns ----------
   // From level 3 a toolbar shows SMART WAYS to see the floor (each one an animated picture, not a formula):
@@ -196,5 +197,7 @@
     draw();
     return { P, A, async solve() { kp.enter(P); await wait(2800); if (phase === "area") kp.enter(A); } };
   }
-  STATIONS.tiles = { id: "tiles", get name() { return L("Tile Yard", "Fliesenhof"); }, emoji: "🧱", get blurb() { return L("areas, fences & times", "Flächen, Zäune & Mal"); }, x: 42, y: 30, start, area };
+  const own = { get fields() { return [[L("rows", "Reihen"), 2, 30], [L("columns", "Spalten"), 2, 30]]; }, sep: "×",
+    run: (stage, api, [r, c]) => area(stage, Math.max(r, c) <= 10 ? 2 : Math.min(r, c) <= 10 ? 3 : 5, api, [r, c]) };   // level picks the tools: smart ways from 3, two cuts at 5
+  STATIONS.tiles = { own, id: "tiles", get name() { return L("Tile Yard", "Fliesenhof"); }, emoji: "🧱", get blurb() { return L("areas, fences & times", "Flächen, Zäune & Mal"); }, x: 42, y: 30, start, area };
 })();

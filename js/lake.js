@@ -5,7 +5,8 @@
 // PERIMETER (ruler walk, level 4+): walk a 4 m, 2 m, 1 m stick around the shore. For a smooth lake the answers settle;
 // for a jagged coastline (level 5) they keep growing — the coastline paradox.
 (function () {
-  function field(lv) { if (lv === 1) return [10, 10]; if (lv === 2) return pick([[20, 10], [25, 8], [20, 5]]); return [rand(8, 14), rand(6, 10)]; }
+  // friendly fields first: 100 m² (% = m²), then 200 / 50 m²; odd sizes like 13 × 9 only from level 4
+  function field(lv) { if (lv === 1) return [10, 10]; if (lv === 2) return pick([[10, 10], [20, 10]]); if (lv === 3) return pick([[20, 10], [10, 5], [20, 5]]); return [rand(8, 14), rand(6, 10)]; }
   function blob(W, H, jag) {
     const cx = W / 2, cy = H / 2, rx = W * 0.35, ry = H * 0.35, ph = [0, 0, 0].map(() => Math.random() * 6.283), a = [0.16, 0.1, 0.06];
     const f = t => 1 + a[0] * Math.sin(2 * t + ph[0]) + a[1] * Math.sin(3 * t + ph[1]) + a[2] * Math.sin(5 * t + ph[2]);
@@ -60,8 +61,8 @@
     const info = el("div", { class: "hop-info" }, L(`The field is ${W} m × ${H} m`, `Das Feld ist ${W} m × ${H} m`) + (phase === "field" ? L(" — how big is it?", " — wie groß ist es?") : ` = ${A} m²`));
     const stats = el("div", { class: "lab-stats" }), chart = sv("svg", { class: "chart", viewBox: "0 0 300 170" }), btns = el("div", { class: "cards" });
     for (const n of [1, 10, 100, 1000]) btns.append(el("button", { class: "card-btn fwd", onclick: () => shoot(n) }, `🎯 ${n}`));
-    const side = el("div", { class: "side" }, stats, chart);
-    stage.append(el("div", { class: "question" }, L("🎯 How big is the lake?", "🎯 Wie groß ist der See?")), info, el("div", { class: "row" }, el("div", { class: "board-wrap" }, svg), side), btns);
+    const side = el("div", { class: "side" }), lab = el("div", { class: "side lab" }, stats, chart, btns);   // board | lab (stats, chart, 🎯 buttons) | keypad: fits one screen
+    stage.append(el("div", { class: "question" }, L("🎯 How big is the lake?", "🎯 Wie groß ist der See?")), info, el("div", { class: "row lake-row" }, el("div", { class: "board-wrap" }, svg), lab, side));
     const kp = keypad(side, { label: phase === "field" ? L("Field area (m²) =", "Fläche vom Feld (m²) =") : L("Lake ≈ ? m²", "See ≈ ? m²"), onEnter: check });
     api.say(phase === "field" ? L(`First, the whole field: ${W} m × ${H} m = ?`, `Zuerst das ganze Feld: ${W} m × ${H} m = ?`) : L("You can't count the squares in a wobbly lake… so throw paintballs at random! Blue splash = lake.", "In einem wackeligen See kann man keine Kästchen zählen… also wirf Farbkugeln, einfach zufällig! Blauer Klecks = See."));
 
@@ -126,9 +127,9 @@
     const coast = lv === 5 && Math.random() < 0.5, W = rand(10, 14), H = rand(8, 10), shape = blob(W, H, coast), real = polyLen(shape), s = Math.min(560 / W, 380 / H), pad = 48;
     const sticks = [4, 2, 1], extra = coast ? [0.5, 0.25, 0.1] : [0.5, 0.25];
     const { svg } = fieldSvg(W, H, s, pad, shape, coast), chainG = sv("g", {}, svg);
-    const table = el("div", { class: "lab-table" }), side = el("div", { class: "side" }, table);
-    const walkBtn = el("button", { class: "big go", onclick: walk }, L("📏 Walk a 4 m stick around", "📏 Mit dem 4-m-Stock herumgehen"));
-    stage.append(el("div", { class: "question" }, coast ? L("🏝️ How long is the coastline?", "🏝️ Wie lang ist die Küste?") : L("📏 How far is it around the lake?", "📏 Wie weit ist es einmal um den See?")), el("div", { class: "row" }, el("div", { class: "board-wrap" }, svg), side), walkBtn);
+    const table = el("div", { class: "lab-table" });
+    const walkBtn = el("button", { class: "big go", onclick: walk }, L("📏 Walk a 4 m stick around", "📏 Mit dem 4-m-Stock herumgehen")), side = el("div", { class: "side" }, walkBtn, table);
+    stage.append(el("div", { class: "question" }, coast ? L("🏝️ How long is the coastline?", "🏝️ Wie lang ist die Küste?") : L("📏 How far is it around the lake?", "📏 Wie weit ist es einmal um den See?")), el("div", { class: "row" }, el("div", { class: "board-wrap" }, svg), side));
     const kp = keypad(side, { label: "", onEnter: check }); kp.lock();
     api.say(L("No squares to count on a curvy shore… so walk a stick around it, step by step!", "Am kurvigen Ufer gibt es keine Kästchen zum Zählen… also geh mit einem Stock Schritt für Schritt herum!"));
     let idx = 0, res = null, tries = 0, phase = "walk";

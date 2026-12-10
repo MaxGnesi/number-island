@@ -1,7 +1,7 @@
 "use strict";
 // ⚖️ Seesaw Park — the simplest physics: balance. Tap an animal in the tray, then tap a peg on the right side.
 // The seesaw tilts live (weight × distance on each side), so the child SEES too heavy / too light — no red X.
-// L1 same animal, same spot · L2 two light ones = one heavy · L3 distance matters (lever: 4 × 3 = 6 × 2)
+// L1 same animal, same spot · L2 two light ones = one heavy, or the first lever with doubles (2 kg on 4 = 4 kg on 2) · L3 distance matters (lever: 4 × 3 = 6 × 2)
 // L4 two animals on the left · L5 a mystery box: balance it, then work out how heavy it is.
 (function () {
   const ANIMAL = { 1: "🐭", 2: "🐱", 3: "🐶", 4: "🐷", 5: "🐼", 6: "🦁", 8: "🐘" }, WS = [1, 2, 3, 4, 5, 6, 8];
@@ -10,7 +10,8 @@
     for (let t = 0; t < 500; t++) {
       let left, sol;
       if (lv === 1) { const w = pick([1, 2, 3, 4, 5]), d = rand(1, 5); left = [[w, d]]; sol = [[w, d]]; }
-      if (lv === 2) { const a = pick([1, 2, 3, 4]), b = pick([1, 2, 3, 4]), d = rand(1, 5); if (!ANIMAL[a + b]) continue; left = [[a + b, d]]; sol = [[a, d], [b, d]]; }
+      if (lv === 2 && Math.random() < 0.5) { const w = pick([1, 2, 4]), d = pick([2, 4]), o = [[2 * w, d / 2], [w / 2, 2 * d]].filter(([w2, d2]) => ANIMAL[w2] && d2 >= 1 && d2 <= 5 && w2 % 1 === 0); if (!o.length) continue; left = [[w, d]]; sol = [pick(o)]; }   // first lever: double the weight, half the distance
+      else if (lv === 2) { const a = pick([1, 2, 3, 4]), b = pick([1, 2, 3, 4]), d = rand(1, 5); if (!ANIMAL[a + b]) continue; left = [[a + b, d]]; sol = [[a, d], [b, d]]; }
       if (lv === 3) { const w = pick(WS), d = rand(1, 5), opts = []; for (const w2 of WS) for (let d2 = 1; d2 <= 5; d2++) if (w2 !== w && w2 * d2 === w * d) opts.push([w2, d2]); if (!opts.length) continue; left = [[w, d]]; sol = [pick(opts)]; }
       if (lv >= 4) { sol = [[pick(WS), rand(1, 5)]]; if (Math.random() < 0.5) sol.push([pick(WS.slice(0, 4)), rand(1, 5)]); const T = torque(sol);
         if (lv === 4) { const pairs = []; for (const a of WS) for (let da = 1; da <= 5; da++) for (const b of WS) for (let db = da + 1; db <= 5; db++) if (a * da + b * db === T) pairs.push([[a, da], [b, db]]); if (!pairs.length) continue; left = pick(pairs); }
@@ -27,7 +28,7 @@
     const svg = sv("svg", { class: "board seesaw-board", viewBox: "0 0 1000 430" }), trayEl = el("div", { class: "cards tray" }), info = el("div", { class: "hop-info" }), side = el("div", { class: "side" });
     stage.append(el("div", { class: "question" }, box ? L("📦 Balance the mystery box — then say how heavy it is!", "📦 Bring die Wippe mit der Geheimkiste ins Gleichgewicht — und sag, wie schwer sie ist!") : L("⚖️ Make the seesaw balance!", "⚖️ Bring die Wippe ins Gleichgewicht!")),
       el("div", { class: "row" }, el("div", { class: "board-wrap seesaw-wrap" }, svg), side), trayEl, info);
-    api.say(lv === 1 ? L("Tap an animal, then tap a spot on the RIGHT side.", "Tipp ein Tier an, dann einen Platz auf der RECHTEN Seite.") : lv === 3 ? L("Hmm, no animal as heavy as that one… but sitting further out makes you count more!", "Hmm, kein Tier ist so schwer wie das da… aber wer weiter außen sitzt, zählt mehr!") : L("Tap an animal, then a spot on the right side. Watch the seesaw!", "Tipp ein Tier an, dann einen Platz rechts. Schau auf die Wippe!"));
+    api.say(lv === 1 ? L("Tap an animal, then tap a spot on the RIGHT side.", "Tipp ein Tier an, dann einen Platz auf der RECHTEN Seite.") : lv === 3 || (lv === 2 && G.sol.length === 1) ? L("Hmm, no animal as heavy as that one… but sitting further out makes you count more!", "Hmm, kein Tier ist so schwer wie das da… aber wer weiter außen sitzt, zählt mehr!") : L("Tap an animal, then a spot on the right side. Watch the seesaw!", "Tipp ein Tier an, dann einen Platz rechts. Schau auf die Wippe!"));
     const X = (side, d) => 500 + side * d * 86;
     function draw() {
       svg.innerHTML = ""; const Tr = tray.reduce((s, a) => s + (a.peg ? a.w * a.peg : 0), 0), diff = Tl - Tr, ang = diff === 0 ? 0 : -Math.sign(diff) * Math.min(12, 4 + Math.abs(diff) * 0.8);   // even a small difference tilts visibly

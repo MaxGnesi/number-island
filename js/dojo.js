@@ -30,7 +30,7 @@
       L(`${d} × the next number up: ${d} × ${d + 1} = ${d * (d + 1)}`, `${d} mal die nächste Zahl: ${d} × ${d + 1} = ${d * (d + 1)}`), L(`Stick 25 on the end → ${n * n}`, `Häng 25 hinten dran → ${n * n}`)] }; },
     nbr() { const m = rand(2, 9) * 10, k = pick([1, 1, 2]); return { q: `${m - k} × ${m + k}`, ans: m * m - k * k, steps: [L(`${m - k} and ${m + k} sit ${k} either side of ${m}`, `${m - k} und ${m + k} liegen je ${k} neben ${m}`),
       `${m} × ${m} = ${m * m}`, L(`Take away ${k} × ${k} = ${k * k} → ${m * m - k * k}`, `Zieh ${k} × ${k} = ${k * k} ab → ${m * m - k * k}`)] }; },
-    lines() { const a = rand(1, 3) * 10 + rand(1, 3), b = rand(1, 3) * 10 + rand(1, 3), a1 = Math.floor(a / 10), a0 = a % 10, b1 = Math.floor(b / 10), b0 = b % 10;
+    lines(fa, fb) { const a = fa || rand(1, 3) * 10 + rand(1, 3), b = fb || rand(1, 3) * 10 + rand(1, 3), a1 = Math.floor(a / 10), a0 = a % 10, b1 = Math.floor(b / 10), b0 = b % 10;
       const h = a1 * b1, m = a1 * b0 + a0 * b1, o = a0 * b0, ln = n => pl(n, "line", "lines", "Linie", "Linien");
       return { a, b, q: `${a} × ${b}`, ans: a * b, steps: [L(`Draw ${a}: ${ln(a1)}, a gap, ${ln(a0)}`, `Zeichne ${a}: ${ln(a1)}, eine Lücke, ${ln(a0)}`), L(`Cross them with ${b}: ${ln(b1)}, a gap, ${ln(b0)}`, `Kreuze sie mit ${b}: ${ln(b1)}, eine Lücke, ${ln(b0)}`),
         L(`Count the dots: left ${h} | middle ${m} | right ${o}`, `Zähl die Punkte: links ${h} | Mitte ${m} | rechts ${o}`), m >= 10 ? L(`Middle is ${m}: carry the 1 → ${h} × 100 + ${m} × 10 + ${o} = ${a * b}`, `Die Mitte ist ${m}: 1 wandert nach links → ${h} × 100 + ${m} × 10 + ${o} = ${a * b}`) : `${h} | ${m} | ${o} → ${a * b}`] }; },
@@ -39,21 +39,30 @@
   };
   const DOJO = { 1: ["makeTen", "doubles", "tenPlus"], 2: ["add9", "sub9", "times5", "times10", "doubles"], 3: ["comp", "shift", "times4", "times9", "add9"],
     4: ["dh", "split", "comp", "shift", "times9", "times11d", "lines"], 5: ["near100", "times11d", "times25", "dh", "split", "sq5", "nbr"] };
+  Object.assign(T, TRICKS.T); for (const lv in TRICKS.LEVELS) DOJO[lv].push(...TRICKS.LEVELS[lv]);   // + the new tricks in js/tricks.js
   // the Trick Book: 🌱/🌿/🌳 = roughly which age band the trick suits (everyone may open every card)
   const BOOK = [
-    { k: "makeTen", age: "🌱", t: ["Make ten", "Mach die 10"], rule: ["Fill up to 10 first, then add the rest.", "Erst bis 10 auffüllen, dann den Rest dazu."], ex: "8 + 5 = 8 + 2 + 3 = 13", why: ["10 is the friendliest number: we count in tens because we have 10 fingers!", "10 ist die freundlichste Zahl: Wir zählen in Zehnern, weil wir 10 Finger haben!"] },
-    { k: "plus9", age: "🌱", t: ["+ 9 and + 99", "+ 9 und + 99"], rule: ["Add 10 (or 100), then take 1 away.", "Plus 10 (oder 100), dann 1 weg."], ex: "47 + 9 = 47 + 10 − 1 = 56", why: ["9 is just 10 with one missing. Add the 10, then give 1 back.", "9 ist einfach 10, nur eins fehlt. Plus 10, dann 1 zurückgeben."] },
-    { k: "times5", age: "🌿", t: ["× 5", "· 5"], rule: ["Times 10, then halve it.", "Mal 10, dann halbieren."], ex: "16 × 5 = 160 ÷ 2 = 80", why: ["5 is half of 10, so 5 lots of something is half of 10 lots.", "5 ist die Hälfte von 10, also ist 5-mal etwas die Hälfte von 10-mal."] },
-    { k: "times9", age: "🌿", t: ["× 9", "· 9"], rule: ["Times 10, then take one away.", "Mal 10, dann einmal abziehen."], ex: "9 × 7 = 70 − 7 = 63", why: ["Nine bags = ten bags minus one bag.", "Neun Tüten = zehn Tüten minus eine Tüte."] },
-    { k: "times4", age: "🌿", t: ["× 4", "· 4"], rule: ["Double it, then double again.", "Verdoppeln, dann nochmal verdoppeln."], ex: "13 × 4: 13 → 26 → 52", why: ["4 = 2 × 2, so doubling twice is the same as × 4.", "4 = 2 × 2, also ist zweimal verdoppeln dasselbe wie × 4."] },
-    { k: "times11d", age: "🌳", t: ["× 11 magic", "· 11 Zauber"], rule: ["Pull the two digits apart and put their sum in the middle.", "Zieh die zwei Ziffern auseinander und schreib ihre Summe in die Mitte."], ex: "36 × 11 → 3 (3+6) 6 = 396", why: ["× 11 = × 10 + × 1: 360 + 36. The 3 and the 6 stay at the ends and meet in the middle.", "× 11 = × 10 + × 1: 360 + 36. Die 3 und die 6 bleiben außen und treffen sich in der Mitte."] },
-    { k: "times25", age: "🌳", t: ["× 25", "· 25"], rule: ["Four 25s make 100: divide by 4, then times 100.", "Viermal 25 ist 100: durch 4, dann mal 100."], ex: "24 × 25 = 6 × 100 = 600", why: ["Four 25-cent coins make 100 cents. So count the fours!", "Vier 25-Cent-Münzen sind 100 Cent. Also zähl die Vierer!"] },
-    { k: "dh", age: "🌳", t: ["Double & halve", "Verdoppeln & halbieren"], rule: ["Halve one number, double the other — same answer!", "Eine Zahl halbieren, die andere verdoppeln — gleiches Ergebnis!"], ex: "14 × 5 = 7 × 10 = 70", why: ["Same tiles, new shape: half as many rows, each twice as long (like Tile Yard\'s halve & double).", "Gleiche Fliesen, neue Form: halb so viele Reihen, jede doppelt so lang (wie Halbieren & Verdoppeln im Fliesenhof)."] },
-    { k: "sq5", age: "🌳", t: ["Squares ending in 5", "Quadrate mit 5 am Ende"], rule: ["Front digit × the next number up, then write 25.", "Vordere Ziffer mal die nächste Zahl, dann 25 dranhängen."], ex: "25 × 25: 2 × 3 = 6 → 625", why: ["25 × 25 = 20 × 30 + 5 × 5. The two 5s make the 25 at the end; 2 × 3 makes the hundreds.", "25 × 25 = 20 × 30 + 5 × 5. Die beiden 5er machen die 25 am Ende; 2 × 3 macht die Hunderter."] },
-    { k: "nbr", age: "🌳", t: ["Neighbours of a round number", "Nachbarn einer runden Zahl"], rule: ["Square the middle number, then take away 1.", "Die Mitte mal sich selbst, dann 1 weg."], ex: "19 × 21 = 20 × 20 − 1 = 399", why: ["Take a 20 × 20 square, move one strip to the other side: it fits, except one tiny 1 × 1 square.", "Nimm ein 20 × 20-Quadrat und schieb einen Streifen um: Er passt, bis auf ein winziges 1 × 1-Quadrat."] },
-    { k: "lines", age: "🌿", t: ["Japanese line multiplication", "Japanisches Linien-Malnehmen"], rule: ["Draw both numbers as crossing lines, then count the dots: left = hundreds, middle = tens, right = ones.", "Zeichne beide Zahlen als sich kreuzende Linien und zähl die Punkte: links = Hunderter, Mitte = Zehner, rechts = Einer."], ex: "12 × 21 → 2 | 5 | 2 = 252",
+    { k: "makeTen", cat: "add", age: "🌱", t: ["Make ten", "Mach die 10"], rule: ["Fill up to 10 first, then add the rest.", "Erst bis 10 auffüllen, dann den Rest dazu."], ex: "8 + 5 = 8 + 2 + 3 = 13", why: ["10 is the friendliest number: we count in tens because we have 10 fingers!", "10 ist die freundlichste Zahl: Wir zählen in Zehnern, weil wir 10 Finger haben!"] },
+    { k: "plus9", cat: "add", age: "🌱", t: ["+ 9 and + 99", "+ 9 und + 99"], rule: ["Add 10 (or 100), then take 1 away.", "Plus 10 (oder 100), dann 1 weg."], ex: "47 + 9 = 47 + 10 − 1 = 56", why: ["9 is just 10 with one missing. Add the 10, then give 1 back.", "9 ist einfach 10, nur eins fehlt. Plus 10, dann 1 zurückgeben."] },
+    { k: "times5", cat: "mul", age: "🌿", t: ["× 5", "· 5"], rule: ["Times 10, then halve it.", "Mal 10, dann halbieren."], ex: "16 × 5 = 160 ÷ 2 = 80", why: ["5 is half of 10, so 5 lots of something is half of 10 lots.", "5 ist die Hälfte von 10, also ist 5-mal etwas die Hälfte von 10-mal."] },
+    { k: "times9", cat: "mul", age: "🌿", t: ["× 9", "· 9"], rule: ["Times 10, then take one away.", "Mal 10, dann einmal abziehen."], ex: "9 × 7 = 70 − 7 = 63", why: ["Nine bags = ten bags minus one bag.", "Neun Tüten = zehn Tüten minus eine Tüte."] },
+    { k: "times4", cat: "mul", age: "🌿", t: ["× 4", "· 4"], rule: ["Double it, then double again.", "Verdoppeln, dann nochmal verdoppeln."], ex: "13 × 4: 13 → 26 → 52", why: ["4 = 2 × 2, so doubling twice is the same as × 4.", "4 = 2 × 2, also ist zweimal verdoppeln dasselbe wie × 4."] },
+    { k: "times11d", cat: "mul", age: "🌳", t: ["× 11 magic", "· 11 Zauber"], rule: ["Pull the two digits apart and put their sum in the middle.", "Zieh die zwei Ziffern auseinander und schreib ihre Summe in die Mitte."], ex: "36 × 11 → 3 (3+6) 6 = 396", why: ["× 11 = × 10 + × 1: 360 + 36. The 3 and the 6 stay at the ends and meet in the middle.", "× 11 = × 10 + × 1: 360 + 36. Die 3 und die 6 bleiben außen und treffen sich in der Mitte."] },
+    { k: "times25", cat: "mul", age: "🌳", t: ["× 25", "· 25"], rule: ["Four 25s make 100: divide by 4, then times 100.", "Viermal 25 ist 100: durch 4, dann mal 100."], ex: "24 × 25 = 6 × 100 = 600", why: ["Four 25-cent coins make 100 cents. So count the fours!", "Vier 25-Cent-Münzen sind 100 Cent. Also zähl die Vierer!"] },
+    { k: "dh", cat: "mul", age: "🌳", t: ["Double & halve", "Verdoppeln & halbieren"], rule: ["Halve one number, double the other — same answer!", "Eine Zahl halbieren, die andere verdoppeln — gleiches Ergebnis!"], ex: "14 × 5 = 7 × 10 = 70", why: ["Same tiles, new shape: half as many rows, each twice as long (like Tile Yard\'s halve & double).", "Gleiche Fliesen, neue Form: halb so viele Reihen, jede doppelt so lang (wie Halbieren & Verdoppeln im Fliesenhof)."] },
+    { k: "sq5", cat: "mul", age: "🌳", t: ["Squares ending in 5", "Quadrate mit 5 am Ende"], rule: ["Front digit × the next number up, then write 25.", "Vordere Ziffer mal die nächste Zahl, dann 25 dranhängen."], ex: "25 × 25: 2 × 3 = 6 → 625", why: ["25 × 25 = 20 × 30 + 5 × 5. The two 5s make the 25 at the end; 2 × 3 makes the hundreds.", "25 × 25 = 20 × 30 + 5 × 5. Die beiden 5er machen die 25 am Ende; 2 × 3 macht die Hunderter."] },
+    { k: "nbr", cat: "mul", age: "🌳", t: ["Neighbours of a round number", "Nachbarn einer runden Zahl"], rule: ["Square the middle number, then take away 1.", "Die Mitte mal sich selbst, dann 1 weg."], ex: "19 × 21 = 20 × 20 − 1 = 399", why: ["Take a 20 × 20 square, move one strip to the other side: it fits, except one tiny 1 × 1 square.", "Nimm ein 20 × 20-Quadrat und schieb einen Streifen um: Er passt, bis auf ein winziges 1 × 1-Quadrat."] },
+    { k: "lines", cat: "world", flag: "🇯🇵", age: "🌿", t: ["Japanese line multiplication", "Japanisches Linien-Malnehmen"], rule: ["Draw both numbers as crossing lines, then count the dots: left = hundreds, middle = tens, right = ones.", "Zeichne beide Zahlen als sich kreuzende Linien und zähl die Punkte: links = Hunderter, Mitte = Zehner, rechts = Einer."], ex: "12 × 21 → 2 | 5 | 2 = 252",
       why: ["Each group of dots is one piece of the floor: tens × tens are hundreds, ones × ones are ones — the same split as in the Tile Yard.", "Jede Punktgruppe ist ein Stück vom Boden: Zehner × Zehner sind Hunderter, Einer × Einer sind Einer — dieselbe Teilung wie im Fliesenhof."], draw: true },
   ];
+  BOOK.push(...TRICKS.BOOK);
+  const TABS = [["add", "➕", ["Plus", "Plus"]], ["sub", "➖", ["Minus", "Minus"]], ["mul", "✖️", ["Times", "Mal"]], ["div", "➗", ["Divide", "Geteilt"]], ["pct", "%", ["Percent", "Prozent"]], ["world", "🌍", ["Around the world", "Aus aller Welt"]]];
+  const inTab = (b, tab) => b.cat === tab || (tab === "world" && b.flag);
+  const MUL3 = ["lines", "lattice", "vedic"];          // the same 2-digit multiplication, three ways (+ the Tile Yard floor)
+  // tricks you can't guess by staring at the numbers get a one-time animated example the first time they appear (S.seenTricks)
+  const NO_INTRO = new Set(["makeTen", "doubles", "tenPlus", "times10", "ltr", "friends"]);
+  const CARD_OF = { add9: "plus9", near100: "plus9" };
+  const cardFor = k => BOOK.find(b => b.k === (CARD_OF[k] || k));
   const tl = a => L(a[0], a[1]);
   // line multiplication picture: a's digits = lines one way, b's digits = lines across; rotated −45° so the
   // hundreds dots sit left, tens in the middle, ones right. Lines appear, then dots group by group, then the counts.
@@ -74,12 +83,14 @@
       const cx = G.reduce((s, p) => s + p[0], 0) / G.length;
       svText(svg, cx, y1 - 14, G.length, { "font-size": 26, "font-weight": 800, fill: COL[k] }); }));
   }
+  const DRAW = { lines: (Q, host, api) => drawLines(Q.a, Q.b, host, api), ...TRICKS.DRAW };
   const PRAISE = () => L(["Lightning! ⚡", "Smart!", "Ninja brain! 🥋", "Super!", "Yes!"], ["Blitzschnell! ⚡", "Schlau!", "Ninja-Hirn! 🥋", "Super!", "Ja!"]);
 
+  // only = one trick key (Trick Book "practise") or a list of keys (📚 topic view: e.g. only the adding tricks)
   function start(stage, lv, api, only) {
-    const qs = []; let last = null;
-    for (let i = 0; i < 5; i++) { let k; if (only) k = only; else do k = pick(DOJO[lv]); while (k === last && DOJO[lv].length > 1); last = k; qs.push(T[k]()); }
-    let i = 0, tries = 0, hint = false, streak = 0, busy = false; const score = [];
+    const qs = []; let last = null, pool = Array.isArray(only) ? only : only ? [only] : DOJO[lv];
+    for (let i = 0; i < 5; i++) { let k; do k = pick(pool); while (k === last && pool.length > 1); last = k; qs.push({ ...T[k](), k }); }
+    let i = 0, tries = 0, hint = false, streak = 0, busy = false, introBtn = null, bookTab = "add"; const score = [];
     const dots = el("div", { class: "dojo-dots" }), board = el("div", { class: "chalk" }), side = el("div", { class: "side" }), flame = el("div", { class: "flame" });
     const trickBtn = el("button", { class: "small-btn", onclick: () => showTrick() }, L("💡 Show me a trick", "💡 Zeig mir einen Trick"));
     const bookBtn = el("button", { class: "small-btn", onclick: () => { if (!busy) { sfx.click(); openBook(); } } }, L("📖 Trick Book", "📖 Trickbuch"));
@@ -88,17 +99,35 @@
     const kp = keypad(side, { label: L("Answer:", "Ergebnis:"), onEnter: check, maxLen: 5 });
     let stepsEl, qEl;
     function show() {
-      const Q = qs[i]; tries = 0; hint = false; board.innerHTML = "";
+      const Q = qs[i], card = cardFor(Q.k); tries = 0; hint = false; board.innerHTML = "";
+      if (card && !NO_INTRO.has(card.k) && !S.seenTricks[card.k] && typeof only !== "string") return intro(card);
       qEl = el("div", { class: "dojo-q" }, `${Q.q} = ?`); stepsEl = el("div", { class: "steps" }); board.append(qEl, stepsEl);
       kp.clear(); kp.unlock(); dots.innerHTML = "";
       for (let j = 0; j < qs.length; j++) dots.append(el("span", { class: "qdot" + (j < i ? " done s" + score[j] : j === i ? " now" : "") }));
       setText(flame, streak >= 2 ? `🔥 × ${streak}` : "");
-      if (i === 0) api.say(only ? L(`Practise: ${tl(BOOK.find(b => b.k === only).t)}! Tap 💡 if you forget the trick.`, `Üben: ${tl(BOOK.find(b => b.k === only).t)}! Tipp auf 💡, wenn du den Trick vergisst.`)
+      if (i === 0) api.say(only && !Array.isArray(only) ? L(`Practise: ${tl(BOOK.find(b => b.k === only).t)}! Tap 💡 if you forget the trick.`, `Üben: ${tl(BOOK.find(b => b.k === only).t)}! Tipp auf 💡, wenn du den Trick vergisst.`)
         : L("Use a clever trick in your head — or tap 💡 to see one! The 📖 Trick Book has all the tricks.", "Rechne mit einem schlauen Trick im Kopf — oder tipp auf 💡! Im 📖 Trickbuch stehen alle Tricks."));
     }
+    // first time a trick appears: one animated example, then "my turn" (never again: S.seenTricks)
+    function intro(b) {
+      kp.lock(); board.innerHTML = ""; const qn = el("div", { class: "dojo-q" }), steps = el("div", { class: "steps" }), pic = el("div", { class: "linehost" });
+      introBtn = el("button", { class: "big go", onclick: () => { sfx.click(); S.seenTricks[b.k] = true; save(); introBtn = null; show(); } }, L("▶ Got it, my turn!", "▶ Verstanden, jetzt ich!"));
+      board.append(el("div", { class: "tt" }, L("🌟 New trick: ", "🌟 Neuer Trick: ") + `${tl(b.t)} ${b.flag || ""}`), el("div", { class: "rule" }, tl(b.rule)), qn, el("div", { class: "card-body" }, DRAW[b.k] ? pic : null, steps), introBtn);
+      demo(b, T[b.k](), qn, steps, pic); api.say(L("A new trick! Watch one example, then it's your turn.", "Ein neuer Trick! Schau dir ein Beispiel an, dann bist du dran."));
+    }
+    // plays one worked example: question, picture, steps one by one, then the answer
+    function demo(b, Q, qn, steps, pic) {
+      setText(qn, `${Q.q} = ?`); steps.innerHTML = ""; if (DRAW[b.k]) DRAW[b.k](Q, pic, api);
+      reveal(steps, Q.steps, 600, DRAW[b.k] ? 1400 : 1100, () => { if (qn.isConnected) { setText(qn, `${Q.q} = ${Q.ans}`); sfx.good(); } });
+    }
+    // steps one by one: automatic — or, in 👩‍🏫 teacher mode, a ▶ Next step button so the class can guess first
+    function reveal(host, list, t0, gap, done) {
+      if (!S.teacher) { list.forEach((s, j) => api.later(t0 + j * gap, () => { if (host.isConnected) { host.append(el("div", { class: "step" }, s)); sfx.click(); } })); if (done) api.later(t0 + list.length * gap, done); return; }
+      let j = 0; const btn = el("button", { class: "small-btn next-step", onclick: () => { sfx.click(); btn.before(el("div", { class: "step" }, list[j++])); if (j >= list.length) { btn.remove(); if (done) done(); } } }, L("▶ Next step", "▶ Nächster Schritt"));
+      host.append(btn);
+    }
     function showTrick() {
-      if (hint || busy) return; hint = true; const Q = qs[i]; stepsEl.innerHTML = "";
-      Q.steps.forEach((s, j) => api.later(j * 900, () => { stepsEl.append(el("div", { class: "step" }, s)); sfx.click(); }));
+      if (hint || busy) return; hint = true; const Q = qs[i]; stepsEl.innerHTML = ""; reveal(stepsEl, Q.steps, 0, 900);
     }
     function check(v) {
       if (busy) return; const Q = qs[i];
@@ -119,29 +148,33 @@
     function openBook() {
       main.style.display = "none"; bookEl.innerHTML = "";
       const close = el("button", { class: "small-btn", onclick: () => { sfx.click(); bookEl.innerHTML = ""; main.style.display = ""; kp.clear(); } }, L("✖ Back to my round", "✖ Zurück zu meiner Runde"));
-      const grid = el("div", { class: "book" });
-      BOOK.forEach((b, n) => grid.append(el("button", { class: "tcard", onclick: () => { sfx.click(); openCard(b); } },
-        el("span", { class: "tt" }, `${n + 1}. ${tl(b.t)} ${b.age}`), tl(b.rule), el("span", { class: "ex" }, b.ex))));
-      bookEl.append(el("div", { class: "book-head" }, el("h2", {}, L("📖 Trick Book — top 10 shortcuts", "📖 Trickbuch — die 10 besten Abkürzungen")), close), grid);
+      const grid = el("div", { class: "book" }), tabs = el("div", { class: "book-tabs" });
+      for (const [id, icon, name] of TABS) tabs.append(el("button", { class: "book-tab" + (id === bookTab ? " on" : ""), onclick: () => { sfx.click(); bookTab = id; openBook(); } }, `${icon} ${tl(name)}`));
+      BOOK.filter(b => inTab(b, bookTab)).forEach(b => grid.append(el("button", { class: "tcard" + (S.seenTricks[b.k] ? " seen" : ""), onclick: () => { sfx.click(); openCard(b); } },
+        el("span", { class: "tt" }, `${b.flag ? b.flag + " " : ""}${tl(b.t)} ${b.age}`), tl(b.rule), el("span", { class: "ex" }, b.ex))));
+      bookEl.append(el("div", { class: "book-head" }, el("h2", {}, L("📖 Trick Book", "📖 Trickbuch")), tabs, close), grid);
       api.say(L("Pick a trick to see how it works!", "Such dir einen Trick aus und schau, wie er geht!"));
     }
-    function openCard(b) {
-      bookEl.innerHTML = ""; const steps = el("div", { class: "steps" }), qn = el("div", { class: "dojo-q" });
-      const another = () => { const Q = T[b.k](); setText(qn, `${Q.q} = ?`); steps.innerHTML = ""; if (b.draw) drawLines(Q.a, Q.b, pic, api);
-        Q.steps.forEach((s, j) => api.later(600 + j * 1100, () => { if (steps.isConnected) { steps.append(el("div", { class: "step" }, s)); sfx.click(); } }));
-        api.later(600 + Q.steps.length * 1100, () => { if (qn.isConnected) { setText(qn, `${Q.q} = ${Q.ans}`); sfx.good(); } }); };
-      const pic = el("div", { class: "linehost" });
-      bookEl.append(el("div", { class: "chalk" }, el("div", { class: "tt" }, `${tl(b.t)} ${b.age}`), el("div", { class: "rule" }, tl(b.rule)), qn, b.draw ? pic : null, steps,
-        el("div", { class: "why" }, L("❓ Why it works: ", "❓ Warum es klappt: "), tl(b.why))),
-        el("div", { class: "book-btns" },
+    function openCard(b, nums) {    // nums = [a, b]: show this card with fixed numbers ("the same numbers, 3 ways")
+      bookEl.innerHTML = ""; S.seenTricks[b.k] = true; save(); bookTab = inTab(b, bookTab) ? bookTab : b.cat;
+      const steps = el("div", { class: "steps" }), qn = el("div", { class: "dojo-q" }), pic = el("div", { class: "linehost" });
+      let Q = null; const another = fixed => { Q = fixed ? T[b.k](...fixed) : T[b.k](); demo(b, Q, qn, steps, pic); };
+      const ways = MUL3.includes(b.k) ? el("div", { class: "ways" }, L("Same numbers, other ways: ", "Gleiche Zahlen, andere Wege: "),
+        ...MUL3.filter(k => k !== b.k).map(k => { const c = cardFor(k); return el("button", { class: "small-btn", onclick: () => { sfx.click(); openCard(c, [Q.a, Q.b]); } }, `${c.flag} ${tl(c.t)}`); }),
+        el("button", { class: "small-btn", onclick: () => { sfx.click(); playStation("tiles", false, { level: 5, label: "🥋", run: (st, l, a) => STATIONS.tiles.area(st, 5, a, [Q.a, Q.b]) }); } }, L("🧱 as a Tile Yard floor", "🧱 als Fliesenboden"))) : null;
+      bookEl.append(el("div", { class: "book-btns" },
           el("button", { class: "small-btn", onclick: () => { sfx.click(); another(); } }, L("🔁 Another example", "🔁 Noch ein Beispiel")),
           el("button", { class: "big go", onclick: () => practise(b.k) }, L("🥋 Practise this trick", "🥋 Diesen Trick üben")),
-          el("button", { class: "small-btn", onclick: () => { sfx.click(); openBook(); } }, L("📖 All tricks", "📖 Alle Tricks"))));
-      api.say(tl(b.rule)); another();
+          el("button", { class: "small-btn", onclick: () => { sfx.click(); openBook(); } }, L("📖 All tricks", "📖 Alle Tricks"))),   // buttons on top: a tall card never pushes them off the screen
+        el("div", { class: "chalk" }, el("div", { class: "tt" }, `${b.flag ? b.flag + " " : ""}${tl(b.t)} ${b.age}`), el("div", { class: "rule" }, tl(b.rule)), qn, el("div", { class: "card-body" }, DRAW[b.k] ? pic : null, steps), ways,
+        el("div", { class: "why" }, L("❓ Why it works: ", "❓ Warum es klappt: "), tl(b.why))));
+      api.say(tl(b.rule)); another(nums);
     }
     function practise(k) { sfx.click(); stage.innerHTML = ""; activeKeypad = null; CUR.round = start(stage, lv, api, k); }
     show();
-    return { qs, openBook, openCard: n => openCard(BOOK[n]), practise, book: BOOK, async solve() { while (i < qs.length) { kp.enter(qs[i].ans); await wait(1100); } } };
+    return { qs, openBook, openCard: (n, nums) => openCard(BOOK[n], nums), practise, book: BOOK, async solve() { while (i < qs.length) { if (introBtn) { introBtn.click(); await wait(50); } kp.enter(qs[i].ans); await wait(1100); } } };
   }
-  STATIONS.dojo = { id: "dojo", get name() { return L("Shortcut Dojo", "Trick-Dojo"); }, emoji: "🥋", get blurb() { return L("clever mental tricks", "schlaue Rechentricks"); }, x: 69, y: 28, start };
+  // ✏️ teacher's own multiplication, shown three ways (🇯🇵 lines → 🇮🇹 lattice / 🇮🇳 crosswise / 🧱 floor via the card buttons)
+  const own = { fields: [["a", 11, 99], ["b", 11, 99]], sep: "×", run: (stage, api, [a, b]) => { const r = start(stage, 4, api, ["lines"]); r.openBook(); r.openCard(BOOK.findIndex(c => c.k === "vedic"), [a, b]); return r; } };
+  STATIONS.dojo = { own, id: "dojo", tricks: Object.keys(T), get name() { return L("Shortcut Dojo", "Trick-Dojo"); }, emoji: "🥋", get blurb() { return L("clever mental tricks", "schlaue Rechentricks"); }, x: 69, y: 28, start };
 })();

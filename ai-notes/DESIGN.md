@@ -97,3 +97,58 @@ Candidates, best first (all visual, little text):
 7. Circles intro (radius, diameter = 2 × r). This could fit inside Pizza Shack at a high level.
 
 Keep the unlock order gentle: younger topics (robot turns, mirror) should unlock before older ones (protractor, coordinates).
+
+## 7. Gemini review + ideas pasted 2026-12-10
+The balance and layout items marked ✔ were done in v0.6 (except player slots, read-aloud, the Tile Yard ✂️ cue and the Clock L5 60-bars). The rest are open; see the queue in HANDOFF.md.
+The ones Claude agrees with are marked ✔:
+- **Balance:**
+  - ✔ Paintball Lake is too hard for its band (% of a 117 m² field at L3). Keep fields at 100/200 m² until L4.
+  - ✔ Seesaw L2 is too easy (use different pegs with doubles).
+  - ✔ Challenges need 3 tiers (L1 / L2–3 / L4–5).
+  - ✔ Unlock order: move clock and seesaw earlier and the lake to the end. Optionally the 🌳 band starts with more places open.
+- **UX:**
+  - ✔ Pip's bubble covers buttons (Trick Book card, badge shelf).
+  - ✔ Lake's 1/10/100/1000 buttons are cut off at the bottom.
+  - ✔ The Trick Book says "top 10" but has 11 cards.
+  - ✔ Tile Yard cut lines are invisible on touch screens.
+  - ✔ Clock L5: draw 1.5 h as 1 full + half a 60-bar.
+  - Player slots for siblings (this needs a save-shape change, v2).
+  - Read-aloud with speechSynthesis for ages 6–7.
+- **Teaching style:** "play first, explain just-in-time". On a first visit pulse the control, don't explain the maths. One auto-demo only the first time an unguessable Dojo trick appears. This matches §1.
+- **Area & perimeter of more shapes** (the user asked, 2026-12-10): triangles = half a rectangle, L-shapes, parallelograms by cut-and-slide, circles (approximated by tiles, then the paintballs). This fits Tile Yard L6 / the Paintball Lake ruler.
+- **New places:**
+  - Decimals (zoomable number line).
+  - Negative numbers (a vertical frog: submarine or elevator).
+  - Angles (lighthouse / laser).
+  - Mirror Pond.
+  - Treasure Map.
+  - Island Shop (money).
+  - Rectangle Factory (factors/primes, as a Tile Yard mode).
+  - Spinner Lab (probability).
+  - Growing patterns.
+  - Estimation jar.
+- **Physics with primary maths:**
+  - Boat race (distance = speed × time).
+  - Gears & pulleys (ratios).
+  - Sink or float (density, compare weight to cubes).
+  - Spring scale (proportional).
+  - Laser mirrors (reflection).
+  - Displacement tank (volume by subtraction).
+  - Shadow theatre (scaling).
+  - Best fits: gears, sink-or-float, boat race. Each would also join a 📚 topic.
+- **Strategy toolbar** (§4: 🧲 magnet, ⚖️ balance slider, ⚙️ gear …) is still unbuilt. In the 📚 view each tool would become one more "angle" of ➕/➖/✖️/➗.
+
+### 7b. More physics places pasted 2026-12-10 (candidates, not built)
+- 🔦 **Light Lab / Lighthouse.** Claude's top pick, because it also fills the *angles* gap in the curriculum.
+  - L1–2: turn a beam by 90° / 45° / 180° to spot a boat.
+  - L3–4: place 1–2 mirrors (angle in = angle out) to reach a gem.
+  - L5: a prism makes a rainbow; catch just the red beam, or put the white back together with a second prism.
+  - Skip Snell's law and trigonometry.
+  - Bonus: mixing red, green and blue lights (a Venn diagram without words).
+- 🎵 **Guitar strings.** Fractions you can hear: a ½ string = an octave, ⅔ = a fifth, ¾ = a fourth. Slide the bridge on a 12-long string; it uses `tone()`. Very cheap, and lovely next to Pizza.
+- ❄️ **Snowshoes.** Pressure = weight ÷ tiles: a 24 kg panda on snow that holds 4 kg per tile needs 6 tiles, or it sinks. Ties into Tile Yard and ÷.
+- 🌡️ **Mixing hot & cold water.** An intro to the mean (20° + 60° → 40°). Better for ages 10–11.
+- ⛈️ **Thunder.** The user loves this one. Lightning arrives at once; thunder travels one way at about 340 m/s, roughly 1 km every 3 s. Count from flash to boom: 6 s ÷ 3 = 2 km. An **echo** is the harder version, because the sound goes there and back, so you halve the time.
+- 🌳 **Thales's shadow trick.** Measure a tall tree: your shadow is 2 steps and the tree's is 10 steps, 5× longer, so the tree is 5× taller than you. Ratios and ×. Kids can try it outside the same afternoon. Could be a level in Light Lab.
+
+The user said the idea list is complete (2026-12-10). The next step is to pick from §7 and §7b.

@@ -41,10 +41,12 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / "title.png"))
     pg.click("[data-band=sprout]")
     pg.screenshot(path=str(OUT / "map.png"))
-    # gradual unlock: a new player sees only Frog Pond + Pizza Shack, plus one locked teaser
-    open_, locked = pg.evaluate("[document.querySelectorAll('button.station').length, document.querySelectorAll('.station.locked').length]")
-    if (open_, locked) == (2, 1): ok += 1; print("TEST ok   unlock: 2 open + 1 teaser at start")
-    else: fail += 1; print(f"TEST FAIL unlock at start: open={open_} locked={locked}")
+    # gradual unlock with a head start by age: 🌱 2 open, 🌿 4, 🌳 6 — plus one locked teaser
+    for band, want in (("seed", 2), ("tree", 6), ("sprout", 4)):
+        pg.evaluate(f"NI.S.band = '{band}'; NI.showMap()"); pg.wait_for_timeout(100)
+        open_, locked = pg.evaluate("[document.querySelectorAll('button.station').length, document.querySelectorAll('.station.locked').length]")
+        if (open_, locked) == (want, 1): ok += 1; print(f"TEST ok   unlock {band}: {want} open + 1 teaser at start")
+        else: fail += 1; print(f"TEST FAIL unlock {band} at start: open={open_} locked={locked}")
     stations = pg.evaluate("Object.keys(NI.STATIONS)")
     for st in stations:
         if only and st != only: continue
@@ -105,14 +107,81 @@ with sync_playwright() as p:
         pg.click("text=🥋 Practise this trick"); pg.wait_for_timeout(200)
         qs = pg.evaluate("NI.round.qs.map(q => q.q)")
         pg.evaluate("NI.round.solve()")
-        try: pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000); good = cards == 11 and len(errors) == n_err and all(q.split(" × ")[0] == q.split(" × ")[1] for q in qs)
+        try: pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000); good = cards >= 3 and len(errors) == n_err and all(q.split(" × ")[0] == q.split(" × ")[1] for q in qs)
         except Exception: good = False
         if good: ok += 1; print(f"TEST ok   dojo trick book: {cards} cards, practise {qs}")
         else: fail += 1; print(f"TEST FAIL dojo trick book cards={cards} qs={qs} errors={errors[n_err:]}")
+        # every Trick Book card (pictures animate), every tab, the "3 ways" buttons, and the first-time intro
+        pg.evaluate("NI.S.seenTricks = {}; NI.S.levels.dojo = 4; NI.playStation('dojo')"); pg.wait_for_timeout(300); n_err = len(errors)
+        intro = pg.evaluate("!!document.querySelector('.chalk .big.go')"); pg.screenshot(path=str(OUT / "dojo-intro.png"))
+        pg.click("text=📖 Trick Book"); pg.wait_for_timeout(150); tabs = pg.locator(".book-tab").count()
+        for t in range(tabs): pg.click(f".book-tab >> nth={t}"); pg.wait_for_timeout(100)
+        pg.screenshot(path=str(OUT / "dojo-book-world.png")); nb = pg.evaluate("NI.round.book.length")
+        for n in range(nb):
+            k = pg.evaluate(f"NI.round.book[{n}].k"); pg.evaluate(f"NI.round.openCard({n})")
+            if k in ("gauss", "egypt", "lattice", "vedic", "abacus", "oddSq", "fingers9", "from999", "pct"): pg.wait_for_timeout(5200); pg.screenshot(path=str(OUT / f"dojo-card-{k}.png"))
+            else: pg.wait_for_timeout(120)
+        pg.evaluate("NI.round.openCard(NI.round.book.findIndex(b => b.k === 'lattice'))"); pg.wait_for_timeout(200)
+        pg.click(".ways button >> nth=0"); pg.wait_for_timeout(5500); pg.screenshot(path=str(OUT / "dojo-3ways-lines.png"))
+        pg.click(".ways button >> nth=1"); pg.wait_for_timeout(5000); pg.screenshot(path=str(OUT / "dojo-3ways-lattice.png"))
+        pg.click(".ways button >> nth=2"); pg.wait_for_timeout(300); tiles = pg.evaluate("NI.cur.id"); pg.screenshot(path=str(OUT / "dojo-3ways-tiles.png"))
+        if intro and tabs == 6 and nb >= 30 and tiles == "tiles" and len(errors) == n_err: ok += 1; print(f"TEST ok   dojo intro + {tabs} tabs + {nb} cards + 3 ways")
+        else: fail += 1; print(f"TEST FAIL dojo intro={intro} tabs={tabs} cards={nb} tiles={tiles} errors={errors[n_err:]}")
+        # every new trick generator: whole answers ≥ 0, practise round solvable
+        bad = pg.evaluate("""(() => { const out = []; for (const k of Object.keys(TRICKS.T)) for (let r = 0; r < 200; r++) { const Q = TRICKS.T[k]();
+            if (!Number.isInteger(Q.ans) || Q.ans < 0 || Q.ans > 99999) { out.push(k + ' ' + Q.q + ' = ' + Q.ans); break; } } return out; })()""")
+        if not bad: ok += 1; print("TEST ok   new trick generators give whole answers")
+        else: fail += 1; print(f"TEST FAIL trick answers {bad}")
         pg.evaluate("NI.playStation('frog')"); pg.wait_for_timeout(150); t1 = pg.evaluate("NI.cur.token"); pg.click("#againBtn"); pg.wait_for_timeout(150)
         if pg.evaluate("NI.cur.token") == t1 + 1 and pg.evaluate("NI.cur.id") == "frog": ok += 1; print("TEST ok   🔁 new puzzle button")
         else: fail += 1; print("TEST FAIL 🔁 button")
-    challenges(pg, stations, (2, 4), "")
+    challenges(pg, stations, (1, 2, 4), "")
+    # 📚 topics: every angle of every topic, with the level pinned to 1, 3 and 5 (clamped per angle), solved through solve()
+    if not only:
+        pg.evaluate("NI.showMap()"); pg.click("#topicsBtn"); pg.wait_for_timeout(150); pg.screenshot(path=str(OUT / "topics.png"))
+        topics = pg.evaluate("NI.TOPICS.T.map(t => [t.id, t.items.length])")
+        for lv in (1, 3, 5):
+            pg.evaluate(f"NI.TOPICS.LV = {lv}")
+            for tid, n in topics:
+                for k in range(n):
+                    pg.evaluate("NI.S.levels = {}"); pg.evaluate(f"NI.TOPICS.play('{tid}', {k})"); pg.wait_for_timeout(200); n_err = len(errors)
+                    if lv == 3 and k == 0: pg.screenshot(path=str(OUT / f"topic-{tid}.png"))
+                    info = pg.evaluate("[NI.cur.id, NI.cur.level]"); pg.evaluate("NI.round.solve()")
+                    try:
+                        pg.wait_for_selector("#overlay:not(.hidden)", timeout=20000); good = len(errors) == n_err
+                        if info[1] != 2: good = good and pg.evaluate(f"NI.S.levels['{info[0]}'] || 2") == 2   # sprout's own level is 2: a pinned level must not move it
+                    except Exception: good = False
+                    if good: ok += 1; print(f"TEST ok   topic {tid}#{k} {info[0]} L{info[1]}")
+                    else: fail += 1; print(f"TEST FAIL topic {tid}#{k} {info} errors={errors[n_err:]}"); pg.screenshot(path=str(OUT / f"FAIL-topic-{tid}-{k}.png"))
+        pg.evaluate("NI.TOPICS.LV = 0; NI.TOPICS.show('div')"); pg.click(".angle:has-text('Octopus Pipes')"); pg.wait_for_timeout(200)
+        twins = pg.evaluate("[...document.querySelectorAll('.pipes-board text')].map(t => t.textContent).join(' ')")
+        pg.click("#backBtn"); pg.wait_for_timeout(150)
+        if pg.evaluate("document.querySelector('#topics').classList.contains('on')") and "÷" in twins: ok += 1; print("TEST ok   topic angle → play → 🏝️ back to topics")
+        else: fail += 1; print(f"TEST FAIL topic back navigation / ÷ twins: {twins}")
+    # 👩‍🏫 teacher mode: switch on the title, everything open, level dots, ✏️ own numbers, ▶ next step, cheat-sheet
+    if not only:
+        n_err = len(errors); res = {}
+        pg.evaluate("NI.showTitle()"); pg.click("#teacherBtn"); pg.wait_for_timeout(100); res["on"] = pg.evaluate("NI.S.teacher")
+        st0 = pg.evaluate("NI.S.stars"); pg.evaluate("NI.S.stars = 0; NI.showMap()"); res["open"] = pg.evaluate("document.querySelectorAll('button.station').length"); pg.evaluate(f"NI.S.stars = {st0}")
+        pg.evaluate("NI.playStation('frog')"); pg.wait_for_timeout(150); pg.click("#levelDots .dot >> nth=4"); pg.wait_for_timeout(150); res["dot5"] = pg.evaluate("NI.cur.level")
+        def own(st, a, b, op=None):
+            pg.evaluate(f"NI.playStation('{st}')"); pg.wait_for_timeout(150); pg.click("#ownBtn"); pg.wait_for_timeout(100)
+            pg.fill(".own-in >> nth=0", str(a)); pg.fill(".own-in >> nth=1", str(b))
+            if op is not None: pg.click(f".own-card .card-btn >> nth={op}")
+            pg.click("text=▶ Show it"); pg.wait_for_timeout(300)
+        own("frog", 48, 29); res["frog+"] = pg.inner_text(".question"); pg.screenshot(path=str(OUT / "teacher-frog.png")); pg.evaluate("NI.round.solve()"); pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000)
+        own("frog", 83, 78, 2); res["frog-up"] = pg.inner_text(".question"); pg.evaluate("NI.round.solve()"); pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000)
+        own("frog", 5, 9, 1); res["frog-err"] = pg.inner_text(".own-err"); pg.click("text=Cancel")
+        own("tiles", 7, 19); res["tiles"] = pg.inner_text(".question"); pg.screenshot(path=str(OUT / "teacher-tiles.png")); pg.evaluate("NI.round.solve()"); pg.wait_for_selector("#overlay:not(.hidden)", timeout=10000)
+        own("dojo", 23, 14); pg.wait_for_timeout(200); res["dojo"] = pg.inner_text(".bookwrap .dojo-q")
+        for _ in range(4): pg.click(".next-step"); pg.wait_for_timeout(80)
+        res["steps"] = pg.evaluate("document.querySelectorAll('.bookwrap .step').length"); res["ans"] = pg.inner_text(".bookwrap .dojo-q"); pg.screenshot(path=str(OUT / "teacher-dojo.png"))
+        pg.click("#whyBtn"); pg.wait_for_timeout(100); res["pick"] = pg.evaluate("document.querySelectorAll('#explain .ex-pick tr').length"); pg.screenshot(path=str(OUT / "teacher-explain.png")); pg.click("#explain .ex-card > button")
+        good = (res["on"] and res["open"] == 9 and res["dot5"] == 5 and "48 + 29" in res["frog+"] and "83 − 78" in res["frog-up"] and res["frog-err"] and "7 × 19" in res["tiles"]
+                and "23 × 14" in res["dojo"] and res["steps"] == 4 and "322" in res["ans"] and res["pick"] >= 10 and len(errors) == n_err)
+        if good: ok += 1; print(f"TEST ok   teacher mode {res}")
+        else: fail += 1; print(f"TEST FAIL teacher mode {res} errors={errors[n_err:]}")
+        pg.evaluate("NI.showTitle()"); pg.click("#teacherBtn"); pg.evaluate("NI.showMap()")
     # ❓ explanations: every place has one; it opens over a running round and closes again
     bad = []
     for st in stations:

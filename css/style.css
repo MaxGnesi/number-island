@@ -31,10 +31,8 @@ button.go { background: var(--go); color: #fff; }
 .band b { font-size: 1.4rem; } .band span { font-size: .95rem; font-weight: 600; color: #666; }
 
 /* ---------- island ---------- */
-#island { position: relative; width: min(96vw, 1050px); aspect-ratio: 16 / 10; border-radius: 30px; overflow: hidden;
+#island { position: relative; width: min(96vw, 1050px, (100vh - 250px) * 1.6); aspect-ratio: 16 / 10; border-radius: 30px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 50%, #4fc3f7 0%, #29b6f6 55%, #0288d1 100%); box-shadow: inset 0 0 40px #01579b55; }
-#island .land { position: absolute; left: 9%; top: 13%; width: 82%; height: 78%; background: #ffe0a3; border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%; box-shadow: 0 0 0 12px #fff3c488; }
-#island .land2 { position: absolute; left: 15%; top: 19%; width: 70%; height: 62%; background: radial-gradient(#9ccc65, #7cb342); border-radius: 52% 48% 55% 45% / 45% 55% 45% 55%; }
 .station { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; background: var(--card);
   padding: 8px 12px; border-radius: 20px; min-width: 120px; z-index: 2; }
 .station:hover { transform: translate(-50%, -52%) scale(1.04); }
@@ -43,14 +41,17 @@ button.go { background: var(--go); color: #fff; }
 @keyframes glow { 50% { box-shadow: 0 0 0 8px #ffeb3b, 0 4px 0 rgba(0,0,0,.18); } }
 .st-emoji { font-size: 2.6rem; line-height: 1.1; } .st-name { font-size: 1.05rem; font-weight: 800; }
 .st-blurb { font-size: .78rem; color: #777; font-weight: 600; } .st-lv { color: #ffa000; letter-spacing: 1px; font-size: .9rem; }
-.decor { position: absolute; transform: translate(-50%, -50%); font-size: 2.4rem; animation: bob 3s ease-in-out infinite; z-index: 1; }
+.decor { position: absolute; transform: translate(-50%, -50%); font-size: 2.4rem; animation: bob 3s ease-in-out infinite; z-index: 1;
+  background: none; box-shadow: none; padding: 0; min-height: 0; filter: drop-shadow(0 3px 2px #0003); }
+.decor.poke { animation: boing .55s ease; }
+@keyframes boing { 40% { transform: translate(-50%, -95%) scale(1.4) rotate(-10deg); } }
 @keyframes bob { 50% { transform: translate(-50%, -58%); } }
 
 /* ---------- Pip ---------- */
 #pip { position: fixed; left: 12px; bottom: 10px; display: flex; align-items: flex-end; gap: 6px; z-index: 20; pointer-events: none; flex-direction: row-reverse; justify-content: flex-end; }
 .pip-face { font-size: 3.6rem; animation: bob2 2.4s ease-in-out infinite; }
 @keyframes bob2 { 50% { transform: translateY(-6px) rotate(-4deg); } }
-#pipBubble { background: #fff; border-radius: 18px; padding: 10px 14px; font-weight: 700; font-size: 1.05rem; max-width: min(70vw, 520px); box-shadow: 0 4px 0 #0002; margin-bottom: 40px; }
+#pipBubble { background: #fff; border-radius: 18px; padding: 10px 14px; font-weight: 700; font-size: 1.05rem; max-width: min(60vw, 400px); box-shadow: 0 4px 0 #0002; margin-bottom: 40px; }
 #pipBubble.pop { animation: pop .3s; }
 @keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.06); } }
 
@@ -206,3 +207,60 @@ button.chal-btn { background: #ab47bc; color: #fff; }
 @keyframes drawIn { to { stroke-dashoffset: 0; } }
 .chalk .why { margin-top: 12px; padding-top: 8px; border-top: 2px dashed #ffffff55; font-size: 1.05rem; color: #fff59d; }
 .bookwrap { padding-bottom: 90px; }
+
+/* ---------- 📚 topics (teacher view) ---------- */
+#topicsBtn { background: #e3f2fd; }
+.topics-title { font-size: 1.5rem; font-weight: 800; flex: 1; }
+#topicLv { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } #topicLv .lbl { font-weight: 800; }
+.lv-btn { min-width: 48px; padding: 8px 12px; } .lv-btn.on { background: #ffca28; }
+#topicChips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 1100px; padding: 4px 12px 10px; }
+.topic-chip { display: flex; align-items: center; gap: 6px; font-size: 1.1rem; background: var(--card); }
+.topic-chip .ti { font-size: 1.5rem; } .topic-chip.on { background: #ff7043; color: #fff; }
+#topicBody { width: 100%; max-width: 1100px; padding: 0 14px; }
+#topicBody h2 { margin: 6px 0 2px; font-size: 1.9rem; } .topic-g { margin: 0 0 14px; font-weight: 600; color: #1c3d50; font-size: 1.05rem; }
+.angles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.angle { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 12px; background: var(--card); text-align: center; }
+.angle.chal { background: #fff3c4; }
+.a-emoji { font-size: 2.8rem; line-height: 1.1; } .a-place { font-size: 1.1rem; font-weight: 800; }
+.a-how { font-size: .98rem; font-weight: 600; color: #455a64; } .a-lv { font-size: .85rem; color: #ffa000; font-weight: 800; }
+
+/* ---------- fit one screen: Pip lives in the bottom-left corner, so boards are capped by the window height ---------- */
+.board-wrap > .board { max-height: calc(100vh - 340px); }
+.pipes-board { width: min(520px, 100vh - 300px); }
+.clock-board { max-height: calc(100vh - 400px); }
+.lake-row { flex-wrap: nowrap; align-items: flex-start; } .lake-row .board-wrap { flex: 1 1 360px; } .lake-row .board-wrap > .board { max-height: calc(100vh - 360px); }
+.lab .chart { width: 260px; } .lab .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lab-stats { min-width: 0; width: 260px; font-size: 1rem; }
+@media (max-width: 1000px) { .lake-row { flex-wrap: wrap; } }
+.card-body { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; } .card-body .linehost { flex: 0 0 auto; } .card-body .steps { flex: 1 1 260px; }
+.linepic { max-height: min(280px, 34vh); }
+
+/* Trick Book tabs, "3 ways", first-time intro */
+.book-head { flex-wrap: wrap; } .book-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.book-tab { font-size: 1rem; padding: 8px 12px; background: #fff8e1; } .book-tab.on { background: #ff7043; color: #fff; }
+.tcard.seen { background: #fffdf5; }
+.ways { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-weight: 700; color: #fff59d; }
+.chalk > .big.go { display: block; margin: 14px auto 0; }
+
+/* 👩‍🏫 teacher mode */
+.teacher-btn { margin-top: 18px; font-size: .95rem; background: #ffffffaa; box-shadow: none; border: 2px dashed #fff; } .teacher-btn.on { background: #fff3c4; border-color: #ff7043; }
+#levelDots .dot.pick { cursor: pointer; width: 22px; height: 22px; } #levelDots .dot.pick:hover { transform: scale(1.2); }
+.own-row { display: flex; gap: 10px; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; margin: 10px 0; }
+.own-in { width: 130px; font: inherit; font-size: 2rem; text-align: center; border: 3px solid #90caf9; border-radius: 14px; padding: 6px; }
+.own-err { color: #d84315; font-weight: 700; min-height: 1.4em; text-align: center; } .own-card .card-btn.on { background: #ff7043; color: #fff; }
+.own-card .btns { display: flex; gap: 10px; justify-content: center; } .own-card .btns button { display: inline-block; margin: 8px 0 0; }
+.next-step { margin-top: 8px; }
+.ex-pick { font-size: .9rem; color: #455a64; background: #f1f8e9; border-radius: 12px; padding: 8px 12px; margin-top: 6px; }
+.ex-pick table { border-collapse: collapse; margin: 6px 0; } .ex-pick td { padding: 2px 6px; vertical-align: top; } .ex-pick td:first-child { font-weight: 700; width: 45%; }
+.ex-ask { font-style: italic; }
+
+/* ---------- SVG island (index.html) ---------- */
+#islandSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#islandSvg .foam { animation: tide 4.5s ease-in-out infinite; }
+#islandSvg .cloud { animation: drift 26s ease-in-out infinite alternate; } #islandSvg .cloud.c2 { animation-duration: 34s; animation-direction: alternate-reverse; }
+#islandSvg .sparkle { animation: twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } #islandSvg .sparkle.s2 { animation-delay: 1.1s; } #islandSvg .sparkle.s3 { animation-delay: 2.2s; }
+#islandSvg .water-flow { animation: flow 2.4s linear infinite; }
+@keyframes drift { from { transform: translateX(-20px); } to { transform: translateX(24px); } }
+@keyframes tide { 50% { opacity: .4; stroke-width: 8; } }
+@keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.85); } 50% { opacity: .9; transform: scale(1.15); } }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+@media (prefers-reduced-motion: reduce) { #islandSvg * { animation: none !important; } }

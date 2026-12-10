@@ -1,5 +1,52 @@
 # Changelog (newest first) — add an entry for every working session
 
+## 2026-12-10 — v0.8 👩‍🏫 teacher mode, SVG island, teacher guide
+- Teacher mode (`S.teacher`): turn it on with the switch on the title screen or `?teacher=1` (`?teacher=0` turns it off). It gives:
+  - every place unlocked;
+  - clickable level dots;
+  - ▶ Next step in Dojo demos and hints, instead of auto-play;
+  - ✏️ own numbers via `openOwn(id)`, driven by `st.own = { fields, ops?, check?, run }`. Frog: + / − back / − count up. Tiles: r × c. Dojo: a × b shown on the 🇮🇳 crosswise card, with "other ways" buttons.
+- The ❓ cards for frog, tiles, dock and dojo have a "👩‍🏫 Look at the numbers before you calculate" cheat-sheet and an "Ask the class" question (`EXPLAIN.PICK`).
+- Island map is an inline SVG (adapted from the user's Gemini preview, ids prefixed `isl-`):
+  - reef, beach, mountains, waterfall and river, a pond under Frog Pond, the lake, a pier;
+  - stepping-stone trails between the open places;
+  - flowers that grow with the stars (`FLORA`);
+  - island surprises are tappable toys.
+  - The animations stop when the device asks for reduced motion.
+- TEACHERS.md: a one-page classroom guide (EN + DE). README links it and the GitHub Pages address.
+
+## 2026-12-10 — v0.7 Dojo: 20 new tricks, 🌍 tricks from around the world, first-time intro
+- New `js/tricks.js` (merged by dojo.js), in two groups:
+  - **Everyday shortcuts:** ÷4, ÷5, halve both, ÷25, left to right, friendly pairs, 1000 − n via 999, ×8, ×15, ×19/×99, percent in your head.
+  - **🌍 World tricks:** 🇩🇪 Gauss's rainbow, 🇪🇬 Egyptian doubling, 🇮🇹 Italian lattice, 🇮🇳 vertically & crosswise, 🇯🇵 abacus fives, 🇬🇷 odd numbers build squares, 🖐️ ×9 fingers. Each has an animated chalk picture.
+- Trick Book: 31 cards in tabs ➕ ➖ ✖️ ➗ % 🌍. On 🇯🇵 lines, 🇮🇹 lattice and 🇮🇳 crosswise cards, **"Same numbers, other ways"** shows the same multiplication with the other methods or as a 🧱 Tile Yard floor. The user called this key.
+- **First-time intro:** the first time a non-obvious trick appears in a round, one animated example plays, then "▶ Got it, my turn!". It is saved in `S.seenTricks` (added to the save with a default; no version bump). Opening a card also counts as seen. Self-explanatory tricks (make 10, doubles, left to right, friends …) skip it.
+- The new tricks join Dojo levels (`TRICKS.LEVELS`) and the 📚 topics: ÷ tricks under ➗, world methods under ✖️, percent under 🍕, and 🌍 under 🧠.
+- Clock story problem: "1 h" instead of "1 h 0 min".
+
+## 2026-12-10 — v0.6 layout fits one screen + balance fixes (from the Gemini review)
+- Layout: Pip's corner never covers buttons. A checker script measured all places and levels at 1280×860 and 1366×768: 45 problems → 0.
+  - Boards are capped by the window height and the island scales with the height.
+  - Paintball Lake has 3 columns (board | stats, chart, 🎯 buttons | keypad).
+  - The Lake ruler button sits in the side column.
+  - Trick Book card buttons are above the chalkboard, and the line picture sits beside the steps.
+  - Pip's bubble is narrower (max 400px).
+  - The clock minute hand no longer covers the 12.
+  - The Trick Book title says "the best shortcuts" instead of "top 10".
+- Unlock order by age-friendliness: frog 0, pizza 0, tiles 6, clock 14, seesaw 24, dock 36, dojo 50, pipes 65, lake 80. Older bands get a head start (`HEAD_START`: 🌿 −14 ⭐ = 4 places open, 🌳 −36 ⭐ = 6 open).
+- Paintball Lake fields stay friendly until L3: 100 m², then 100/200, then 200/50/100. Odd sizes only from L4.
+- Seesaw L2: half the rounds are the first lever with doubles (2 kg on spot 4 = 4 kg on spot 2).
+- 🏅 Challenges have 3 tiers: new `tiny` (L1, numbers within 20, one idea), `easy` (L2), `hard` (L3–5).
+
+## 2026-12-10 — v0.5 📚 Topics view (teachers & parents)
+- User asked for quests grouped by theme, "so a teacher can study a topic from different angles".
+- 📚 Topics button on the map → js/topics.js. 9 topics, each listing its "angles" across the places: ➕ adding, ➖ taking away, ✖️ times, ➗ sharing & dividing, 🍕 fractions, 📐 area & perimeter, 🕰️ time, ⚖️ balance & equals, 🧠 smart tricks. Each angle = one place in one mode (e.g. ➖: frog hops back / frog shopkeeper count-up / Dojo −9 & shift tricks / Pipes − twins / story problems).
+- Every place is open here (no star lock). A level row pins 1–5 or "👤 own" (the child's level). A round at a pinned level that differs from the child's own level never moves their level.
+- Station variants added for this: frog `start(…, "add"|"back"|"up")`, tiles `start(…, "area"|"fence")`, dojo `start(…, [trick keys])`, pipes `start(…, "add"|"sub"|"mul"|"div"|"frac")`.
+- core: `playStation(id, challenge, act)`, `replay()`, `leaveRound()` (🏝️ and "Island" go back to the topic when the round came from there).
+- Tests: every angle of every topic at pinned levels 1/3/5 + back navigation + ÷ twins.
+- The user also pasted Gemini reviews (unlock order, Lake too hard, Seesaw L2 too easy, 3 challenge tiers, player slots, layout overlaps, new places, physics ideas). Recorded in DESIGN.md §7; nothing built from them yet, waiting for the user to choose.
+
 ## 2026-12-09 — v0.4 challenges, badges, ❓ explanations
 - 🏅 Challenge at every place (js/challenge.js): 2 story questions that need 1–2 extra steps; easy tier for levels 1–2, hard for 3–5; 💡 reveals one step at a time (never the last). ≥ 2 stars → the place's badge (🥉 1 / 🥈 3 / 🥇 6 wins) with a spinning badge, fanfare and confetti; "🏅 My badges" shelf on the map. Challenges don't change the place's level.
 - ❓ "How it works" (js/explain.js) per place, from the play bar (any time) and the results card: plain-words idea, one everyday/nature example where it fits (Feynman-style, user's request), plus a grey "for grown-ups" note naming the method.

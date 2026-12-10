@@ -27,7 +27,7 @@
     for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 126 : 118; sv("line", { x1: 150 + Math.sin(a) * r1, y1: 150 - Math.cos(a) * r1, x2: 150 + Math.sin(a) * 132, y2: 150 - Math.cos(a) * 132, stroke: "#5d4037", "stroke-width": i % 5 ? 2 : 4 }, svg); }
     for (let h = 1; h <= 12; h++) { const a = h * 30 * Math.PI / 180; svText(svg, 150 + Math.sin(a) * 98, 150 - Math.cos(a) * 98 + 10, h, { "font-size": 28, "font-weight": 800, fill: "#3e2723" }); }
     const hour = sv("line", { x1: 150, y1: 150, x2: 150, y2: 82, stroke: "#3e2723", "stroke-width": 12, "stroke-linecap": "round", class: "hand" }, svg);
-    const min = sv("line", { x1: 150, y1: 150, x2: 150, y2: 36, stroke: "#e65100", "stroke-width": 7, "stroke-linecap": "round", class: "hand" }, svg);
+    const min = sv("line", { x1: 150, y1: 150, x2: 150, y2: 46, stroke: "#e65100", "stroke-width": 7, "stroke-linecap": "round", class: "hand" }, svg);
     sv("circle", { cx: 150, cy: 150, r: 9, fill: "#3e2723" }, svg);
     return { svg, set(abs) { min.style.transform = `rotate(${abs * 6}deg)`; hour.style.transform = `rotate(${abs * 0.5}deg)`; } };
   }

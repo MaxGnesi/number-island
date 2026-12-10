@@ -8,13 +8,19 @@
   const back = (a, b, cards) => ({ mode: "back", start: a, target: a - b, cards, text: `${a} − ${b}`, hello: L(`Start at ${a} and hop ${b} backward!`, `Starte bei ${a} und spring ${b} zurück!`) });
   const up = (a, t, cards) => ({ mode: "up", start: a, target: t, cards, text: `${t} − ${a}`, hello: L(`Shopkeeper trick: how far is it from ${a} up to ${t}? Hop there!`, `Kaufmanns-Trick: Wie weit ist es von ${a} bis ${t}? Spring hin!`) });
   const near = () => rand(1, 2) * 10 + pick([7, 8, 9]);
+  // one generator per kind and level; GEN mixes them like before. The 📚 topic view asks for one kind.
+  const KIND = {
+    add: { 1: () => add(rand(0, 10), rand(2, 9), [-1, 1, 2, 5]), 2: () => add(rand(10, 35), rand(6, 19), [-1, 1, 5, 10]), 3: () => add(rand(20, 69), near(), [-1, 1, 10, 20]),
+      4: () => add(rand(30, 70), near(), [-1, 1, 10, 20]), 5: () => add(rand(120, 650), rand(1, 2) * 100 + rand(0, 9) * 10 + pick([8, 9]), [-10, -1, 1, 10, 50, 100]) },
+    back: { 1: () => back(rand(9, 20), rand(2, 8), [-5, -2, -1, 1]), 2: () => back(rand(25, 50), rand(6, 19), [-10, -5, -1, 1]), 3: () => back(rand(50, 99), near(), [-20, -10, -1, 1]),
+      4: () => back(rand(60, 99), near(), [-20, -10, -1, 1]), 5: () => back(rand(400, 900), rand(1, 2) * 100 + rand(1, 9) * 10 + pick([8, 9]), [-100, -50, -10, -1, 1, 10]) },
+    up: { 1: () => { const a = rand(5, 10); return up(a, a + rand(3, 9), [-1, 1, 2, 5]); }, 2: () => { const a = rand(10, 30); return up(a, a + rand(8, 25), [-1, 1, 5, 10]); },
+      3: () => { const a = rand(21, 69); return up(a, a + rand(13, 30), [-1, 1, 2, 5, 10, 20]); }, 4: () => { const a = rand(21, 69); return up(a, a + rand(13, 45), [-1, 1, 2, 5, 10, 20]); },
+      5: () => { const a = rand(100, 500); return up(a, a + rand(105, 390), [-10, -1, 1, 5, 10, 50, 100]); } },
+  };
   const GEN = {
-    1: () => Math.random() < 0.6 ? add(rand(0, 10), rand(2, 9), [-1, 1, 2, 5]) : back(rand(9, 20), rand(2, 8), [-5, -2, -1, 1]),
-    2: () => Math.random() < 0.6 ? add(rand(10, 35), rand(6, 19), [-1, 1, 5, 10]) : back(rand(25, 50), rand(6, 19), [-10, -5, -1, 1]),
-    3: () => Math.random() < 0.6 ? add(rand(20, 69), near(), [-1, 1, 10, 20]) : back(rand(50, 99), near(), [-20, -10, -1, 1]),
-    4: () => { if (Math.random() < 0.65) { const a = rand(21, 69); return up(a, a + rand(13, 45), [-1, 1, 2, 5, 10, 20]); } return add(rand(30, 70), near(), [-1, 1, 10, 20]); },
-    5: () => { if (Math.random() < 0.5) { const a = rand(100, 500); return up(a, a + rand(105, 390), [-10, -1, 1, 5, 10, 50, 100]); }
-      return add(rand(120, 650), rand(1, 2) * 100 + rand(0, 9) * 10 + pick([8, 9]), [-10, -1, 1, 10, 50, 100]); },
+    1: () => KIND[Math.random() < 0.6 ? "add" : "back"][1](), 2: () => KIND[Math.random() < 0.6 ? "add" : "back"][2](), 3: () => KIND[Math.random() < 0.6 ? "add" : "back"][3](),
+    4: () => KIND[Math.random() < 0.65 ? "up" : "add"][4](), 5: () => KIND[Math.random() < 0.5 ? "up" : "add"][5](),
   };
   // fewest hops from s to t (breadth-first search) — used for stars, Pip's hint and tests
   function bestPath(s, t, cards) {
@@ -27,8 +33,8 @@
     return [];
   }
 
-  function start(stage, level, api) {
-    const R = GEN[level](), best = bestPath(R.start, R.target, R.cards), opt = best.length;
+  function start(stage, level, api, kind) {   // kind: "add" | "back" | "up" (📚 topic view), otherwise mixed by level
+    const R = typeof kind === "object" ? kind : kind ? KIND[kind][level]() : GEN[level](), best = bestPath(R.start, R.target, R.cards), opt = best.length;
     let pos = R.start, hops = [], busy = false, won = false, kp = null, tries = 0, W = null;
     const ans = el("span", { class: "q-ans" }, " = ?"), q = el("div", { class: "question" }, R.text, ans);
     const svg = sv("svg", { class: "board frog-board", viewBox: "0 0 1000 300" });
@@ -108,5 +114,10 @@
     computeW(); draw(false);
     return { R, best, async solve() { while (hops.length) undo(); for (const c of best) await hop(c); if (kp) kp.enter(R.target - R.start); } };
   }
-  STATIONS.frog = { id: "frog", get name() { return L("Frog Pond", "Froschteich"); }, emoji: "🐸", get blurb() { return L("hop to add & subtract", "Plus & Minus mit Sprüngen"); }, x: 22, y: 60, start };
+  // ✏️ teacher's own numbers: cards to suit the size of the numbers
+  const cardsFor = n => n <= 20 ? [-5, -2, -1, 1, 2, 5, 10] : n <= 100 ? [-10, -1, 1, 2, 5, 10, 20] : [-100, -10, -1, 1, 10, 50, 100];
+  const own = { fields: [["a", 0, 999], ["b", 1, 999]], get ops() { return [["add", "a + b"], ["back", L("a − b: hop back", "a − b: zurück")], ["up", L("a − b: count up", "a − b: ergänzen")]]; },
+    check: ([a, b], op) => op !== "add" && b >= a ? L("For taking away, a must be bigger than b.", "Beim Minus muss a größer als b sein.") : op === "add" && a + b > 999 ? L("Keep a + b up to 999.", "a + b höchstens 999.") : "",
+    run: (stage, api, [a, b], op) => start(stage, 3, api, op === "add" ? add(a, b, cardsFor(Math.max(a, b))) : op === "back" ? back(a, b, cardsFor(a)) : up(b, a, cardsFor(a - b))) };
+  STATIONS.frog = { own, id: "frog", get name() { return L("Frog Pond", "Froschteich"); }, emoji: "🐸", get blurb() { return L("hop to add & subtract", "Plus & Minus mit Sprüngen"); }, x: 22, y: 60, start };
 })();
