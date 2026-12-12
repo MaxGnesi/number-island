@@ -1,6 +1,8 @@
 "use strict";
 // 🧠 More tricks for the 🥋 Shortcut Dojo (loaded before dojo.js, which merges them in).
 // Everyday shortcuts: ÷4, ÷5, halve both, ÷25, left-to-right, friendly pairs, 1000 − n, ×8, ×15, ×19, percent in your head.
+// 🧠 Mental-math classics (picked from Benjamin & Shermer's "Secrets of Mental Math" for everyday use, ≤ class 6):
+// times left to right (card for dojo.js's `split`), divide in chunks, digit-sum leftovers (÷ 9, ÷ 3), round & estimate (Q.eq = "≈").
 // 🌍 Tricks from around the world: Gauss's rainbow 🇩🇪, Egyptian doubling 🇪🇬, Italian lattice 🇮🇹, Vedic crosswise and
 // "all from 9" 🇮🇳, abacus fives 🇯🇵, odd numbers build squares 🇬🇷, the ×9 finger computer 🖐️ (Japanese lines live in dojo.js).
 //   T[k](…)  → { q, ans, steps, …picture data }        (lines / lattice / vedic accept fixed numbers: T.lattice(12, 23))
@@ -52,11 +54,26 @@
       steps: [L(`That's ${k} odd numbers (${odds.join(", ")})`, `Das sind ${k} ungerade Zahlen (${odds.join(", ")})`), L(`${k} odd numbers build a ${k} × ${k} square`, `${k} ungerade Zahlen bauen ein ${k} × ${k}-Quadrat`), `${k} × ${k} = ${k * k}`] }; },
     fingers9() { const n = rand(2, 9); return { n, q: `9 × ${n}`, ans: 9 * n, steps: [L(`Hold up 10 fingers and fold down finger number ${n}`, `Halte 10 Finger hoch und knick Finger Nummer ${n} ein`),
       L(`${n - 1} finger${n > 2 ? "s" : ""} on the left = ${n - 1} tens`, `${n - 1} Finger links = ${n - 1} Zehner`), L(`${10 - n} on the right = ${10 - n} ones → ${9 * n}`, `${10 - n} rechts = ${10 - n} Einer → ${9 * n}`)] }; },
+    // ---------- 🧠 mental-math classics (left to right, chunks, digit sums, estimating) ----------
+    divLtr() { const k = rand(3, 8), q = noZero(13, 49), n = k * q, big = 10 * Math.floor(q / 10) * k, rest = n - big;
+      return { k, n, big, rest, q: `${n} ÷ ${k}`, ans: q, steps: [L(`Split ${n} into pieces that share nicely by ${k}: ${big} + ${rest}`, `Zerlege ${n} in Teile, die gut durch ${k} gehen: ${big} + ${rest}`),
+        `${big} ÷ ${k} = ${big / k}`, `${rest} ÷ ${k} = ${rest / k}`, `${big / k} + ${rest / k} = ${q}`] }; },
+    digitSum() { const d = pick([9, 9, 3]), n = rand(112, 989), ds = [...String(n)].reduce((a, c) => a + +c, 0), r = n % d;
+      return { d, n, ds, q: L(`leftover of ${n} ÷ ${d}`, `Rest von ${n} : ${d}`), ans: r, steps: [L(`Add the digits: ${[...String(n)].join(" + ")} = ${ds}`, `Ziffern addieren: ${[...String(n)].join(" + ")} = ${ds}`),
+        d === 9 ? (ds >= 9 ? L(`Take away 9s: ${ds} → ${r}`, `9er wegnehmen: ${ds} → ${r}`) : L(`${ds} is less than 9`, `${ds} ist kleiner als 9`)) : L(`${ds} ÷ 3 leaves ${ds % 3}`, `${ds} : 3 lässt ${ds % 3} übrig`),
+        L(`${n} ÷ ${d} leaves ${r}`, `${n} : ${d} lässt ${r} übrig`)] }; },
+    estimate() { const money = Math.random() < 0.4, cnt = money ? 3 : rand(3, 4);
+      if (money) { const p = Array.from({ length: cnt }, () => rand(1, 9) + pick([0.95, 0.99, 0.1, 0.2, 0.49, 0.89])), r = p.map(Math.round), f = x => x.toFixed(2) + " €";
+        return { nums: p.map(f), round: r.map(x => x + " €"), q: p.map(f).join(" + "), eq: "≈", ans: r.reduce((a, b) => a + b, 0), unit: "€",
+          steps: [L("Round every price to whole euros", "Jeden Preis auf ganze Euro runden"), p.map((x, i) => `${f(x)} → ${r[i]}`).join(" · "), `${r.join(" + ")} = ${r.reduce((a, b) => a + b, 0)} €`] }; }
+      const n = Array.from({ length: cnt }, () => { let x; do x = rand(11, 89); while (x % 10 === 5 || x % 10 === 0); return x; }), r = n.map(x => Math.round(x / 10) * 10);
+      return { nums: n, round: r, q: n.join(" + "), eq: "≈", ans: r.reduce((a, b) => a + b, 0),
+        steps: [L("Round every number to the nearest ten", "Jede Zahl auf den nächsten Zehner runden"), n.map((x, i) => `${x} → ${r[i]}`).join(" · "), `${r.join(" + ")} = ${r.reduce((a, b) => a + b, 0)}`] }; },
   };
 
   // which new tricks join each Dojo level (on top of the old ones in dojo.js)
-  const LEVELS = { 1: ["abacus"], 2: ["ltr", "friends", "fingers9", "div4"], 3: ["halveBoth", "times8", "from999", "gauss", "oddSq", "div4"],
-    4: ["div5", "times15", "times19", "egypt", "lattice", "vedic", "pct"], 5: ["div25", "pct", "from999", "lattice", "egypt"] };
+  const LEVELS = { 1: ["abacus"], 2: ["ltr", "friends", "fingers9", "div4"], 3: ["halveBoth", "times8", "from999", "gauss", "oddSq", "div4", "estimate", "split"],
+    4: ["div5", "times15", "times19", "egypt", "lattice", "vedic", "pct", "divLtr", "estimate"], 5: ["div25", "pct", "from999", "lattice", "egypt", "divLtr", "digitSum", "estimate"] };
 
   const BOOK = [
     { k: "comp", cat: "add", age: "🌿", t: ["Round up & give back", "Aufrunden & zurückgeben"], rule: ["Round to a ten, add, then give back the extra.", "Auf einen Zehner runden, addieren, dann das Zuviel zurückgeben."], ex: "48 + 29 = 48 + 30 − 1 = 77", why: ["Adding 30 is easy. 29 is just 30 with one missing — so give that one back.", "30 dazu ist leicht. 29 ist einfach 30 mit einem weniger — also gib das eine zurück."] },
@@ -79,6 +96,11 @@
     { k: "abacus", cat: "world", flag: "🇯🇵", age: "🌱", t: ["Abacus fives", "Abakus-Fünfer"], rule: ["See 7 as 5 + 2 and 8 as 5 + 3: the two 5s make 10.", "Sieh 7 als 5 + 2 und 8 als 5 + 3: die zwei 5er machen 10."], ex: "7 + 8 = 10 + 2 + 3 = 15", why: ["On a Japanese or Chinese abacus one bead is worth 5, so kids there see numbers as \"5 and some more\".", "Auf dem japanischen oder chinesischen Abakus ist eine Perle 5 wert, darum sehen Kinder dort Zahlen als „5 und noch ein paar“."] },
     { k: "oddSq", cat: "world", flag: "🇬🇷", age: "🌿", t: ["Odd numbers build squares", "Ungerade Zahlen bauen Quadrate"], rule: ["1 + 3 + 5 + …: count the odd numbers, then square that count.", "1 + 3 + 5 + …: zähl die ungeraden Zahlen und nimm die Anzahl mal sich selbst."], ex: "1 + 3 + 5 + 7 = 4 × 4 = 16", why: ["Each odd number is an L-shaped layer around the square. Pythagoras' pupils in ancient Greece laid it with pebbles.", "Jede ungerade Zahl ist eine L-Schicht um das Quadrat. Die Schüler von Pythagoras im alten Griechenland legten das mit Kieseln."] },
     { k: "fingers9", cat: "world", flag: "🖐️", age: "🌱", t: ["× 9 finger computer", "· 9 Finger-Computer"], rule: ["Fold down finger n: fingers left of it are tens, right of it are ones.", "Knick Finger n ein: die Finger links davon sind Zehner, rechts davon Einer."], ex: "9 × 4: 3 | 6 → 36", why: ["9 × n = 10 × n − n: the tens go up by one and the ones go down by one each time.", "9 · n = 10 · n − n: die Zehner werden jedes Mal eins mehr, die Einer eins weniger."] },
+    // 🧠 mental-math classics — chosen for everyday use (shopping, sharing a bill, checking an answer)
+    { k: "split", cat: "mul", age: "🌿", t: ["Times left to right", "Mal von links nach rechts"], rule: ["Split the big number into tens and ones, multiply both, add.", "Zerleg die große Zahl in Zehner und Einer, nimm beide mal, addiere."], ex: "47 × 6 = 240 + 42 = 282", why: ["The big part first tells you early about how big the answer is — 6 tickets at 47 € is \"240 and a bit\". It is the same as two pieces of a Tile Yard floor.", "Der große Teil zuerst sagt dir früh, wie groß das Ergebnis ungefähr ist — 6 Karten zu 47 € sind „240 und ein bisschen“. Das sind dieselben zwei Stücke wie bei einem Boden im Fliesenhof."] },
+    { k: "divLtr", cat: "div", age: "🌳", t: ["Divide in chunks", "In Stücken teilen"], rule: ["Split the number into a big easy piece and a small rest, divide each, add.", "Zerleg die Zahl in ein großes leichtes Stück und einen kleinen Rest, teil beide, addiere."], ex: "156 ÷ 4 = 120 ÷ 4 + 36 ÷ 4 = 30 + 9 = 39", why: ["Sharing 156 € between 4 friends: first everyone gets 30 € (that's 120 €), then the last 36 € — 9 € each.", "156 € unter 4 Freunden teilen: zuerst bekommt jeder 30 € (das sind 120 €), dann die letzten 36 € — je 9 €."] },
+    { k: "digitSum", cat: "div", age: "🌳", t: ["Digit sum: leftovers with 9 and 3", "Quersumme: Rest bei 9 und 3"], rule: ["Add the digits. What's left over from the digit sum is what's left over from the number.", "Addiere die Ziffern. Was bei der Quersumme übrig bleibt, bleibt auch bei der Zahl übrig."], ex: "523 ÷ 9: 5 + 2 + 3 = 10 → 1 left over", why: ["Every 10 is 9 + 1 and every 100 is 99 + 1 — so each digit leaves exactly itself over. Handy to check: does it share fairly? Is my answer right?", "Jede 10 ist 9 + 1 und jede 100 ist 99 + 1 — also lässt jede Ziffer genau sich selbst übrig. Praktisch zum Prüfen: Geht das Teilen auf? Stimmt mein Ergebnis?"] },
+    { k: "estimate", cat: "add", age: "🌿", t: ["Round & estimate", "Runden & überschlagen"], rule: ["Round every number to an easy one (tens, whole euros), then add the easy numbers.", "Runde jede Zahl auf eine leichte (Zehner, ganze Euro), dann addiere die leichten Zahlen."], ex: "4.95 € + 2.10 € + 5.98 € ≈ 5 + 2 + 6 = 13 €", why: ["At the shop you rarely need the exact sum — you need to know quickly if your money is enough. Estimating also catches wrong answers on a calculator.", "Im Laden brauchst du selten die genaue Summe — du willst schnell wissen, ob dein Geld reicht. Überschlagen entdeckt auch falsche Ergebnisse auf dem Taschenrechner."] },
   ];
 
   // ---------- chalk pictures (each animates one example with api.later, so it stops when the child leaves) ----------
@@ -86,6 +108,33 @@
   const mk = (host, w, h) => { const s = sv("svg", { class: "linepic", viewBox: `0 0 ${w} ${h}` }); host.innerHTML = ""; host.append(s); return s; };
   const txt = (svg, x, y, t, col = "#fff", size = 22) => svText(svg, x, y, t, { "font-size": size, "font-weight": 800, fill: col });
   const DRAW = {
+
+    split(Q, host, api) {   // area picture: tens-strip and ones-strip side by side
+      const [a, b] = Q.q.split(" × ").map(Number), t = a - a % 10, o = a % 10, sc = Math.min(5, 300 / a), h = Math.min(18 * b, 150), svg = mk(host, a * sc + 60, h + 80);
+      txt(svg, 14, 40 + h / 2 + 7, b, "#80d8ff", 22);
+      api.later(300, () => { sv("rect", { x: 30, y: 40, width: t * sc, height: h, rx: 6, fill: COL[4], class: "ghostIn" }, svg); txt(svg, 30 + t * sc / 2, 30, t, "#ffd180", 20); sfx.click(); });
+      api.later(1000, () => { sv("rect", { x: 34 + t * sc, y: 40, width: o * sc, height: h, rx: 6, fill: COL[3], class: "ghostIn" }, svg); txt(svg, 34 + t * sc + o * sc / 2, 30, o, "#ffd180", 20); sfx.click(); });
+      api.later(1800, () => { txt(svg, 30 + t * sc / 2, 40 + h / 2 + 8, t * b, "#3e2723", 22); txt(svg, 34 + t * sc + o * sc / 2, 40 + h + 26, o * b, COL[3], 20); sfx.coin(); });
+    },
+    divLtr(Q, host, api) {   // a bar for n, cut into the big easy piece and the rest
+      const W = 300, svg = mk(host, W + 20, 150), wb = W * Q.big / Q.n;
+      txt(svg, 10 + W / 2, 28, Q.n, "#fff", 22); sv("rect", { x: 10, y: 40, width: W, height: 40, rx: 8, fill: "#ffffff22", stroke: "#fff", "stroke-width": 2 }, svg);
+      api.later(500, () => { sv("rect", { x: 10, y: 40, width: wb, height: 40, rx: 8, fill: COL[4], class: "ghostIn" }, svg); txt(svg, 10 + wb / 2, 67, Q.big, "#3e2723", 20); sfx.click(); });
+      api.later(1100, () => { sv("rect", { x: 12 + wb, y: 40, width: W - wb - 2, height: 40, rx: 8, fill: COL[1], class: "ghostIn" }, svg); txt(svg, 12 + wb + (W - wb) / 2, 67, Q.rest, "#3e2723", 18); sfx.click(); });
+      api.later(1900, () => { txt(svg, 10 + wb / 2, 115, `÷ ${Q.k} = ${Q.big / Q.k}`, COL[4], 20); txt(svg, 12 + wb + (W - wb) / 2, 115, `÷ ${Q.k} = ${Q.rest / Q.k}`, COL[1], 18); sfx.coin(); });
+      api.later(2700, () => { txt(svg, 10 + W / 2, 145, `${Q.big / Q.k} + ${Q.rest / Q.k} = ${Q.ans}`, "#b9f6ca", 22); sfx.coin(); });
+    },
+    digitSum(Q, host, api) {   // the digits drop out of the number and are added up
+      const D = [...String(Q.n)], svg = mk(host, 300, 170);
+      D.forEach((d, i) => txt(svg, 100 + i * 50, 40, d, "#ffd180", 34));
+      D.forEach((d, i) => api.later(500 + i * 450, () => { txt(svg, 100 + i * 50, 100, d, "#fff", 26); if (i) txt(svg, 75 + i * 50, 100, "+", "#fff", 22); sfx.click(); }));
+      api.later(700 + D.length * 450, () => { txt(svg, 150, 150, `= ${Q.ds} → ${Q.ans}`, "#b9f6ca", 28); sfx.coin(); });
+    },
+    estimate(Q, host, api) {   // every number hops to its round neighbour
+      const k = Q.nums.length, svg = mk(host, 320, 50 + k * 34);
+      Q.nums.forEach((x, i) => { const y = 34 + i * 34; txt(svg, 80, y, x, "#fff", 20);
+        api.later(500 + i * 500, () => { txt(svg, 160, y, "→", "#ffd180", 20); txt(svg, 240, y, Q.round[i], COL[3], 22); sfx.click(); }); });
+    },
     gauss(Q, host, api) {
       const n = Q.n, g = 34, W = n * g + 20, base = 190, svg = mk(host, W, 210);
       for (let i = 1; i <= n; i++) txt(svg, 10 + (i - .5) * g, base, i, "#fff", 18);

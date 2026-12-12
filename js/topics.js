@@ -15,6 +15,7 @@
     { id: "add", icon: "➕", t: ["Adding", "Plus"], g: ["Adding as hops on a number line, as mental tricks (make 10, +9), and as matching sums that are the same.", "Addieren als Sprünge am Zahlenstrahl, als Kopfrechentricks (bis 10 auffüllen, +9) und als gleiche Summen finden."], items: [
       { st: "frog", how: ["Hop forward on a number line", "Vorwärts springen am Zahlenstrahl"], run: frog("add") },
       { st: "dojo", how: ["Mental tricks: make 10, +9, left to right, friends", "Kopftricks: bis 10, +9, links nach rechts, Freunde"], run: dojo({ 1: ["makeTen", "doubles", "tenPlus", "abacus"], 2: ["add9", "doubles", "makeTen", "ltr", "friends"], 3: ["comp", "add9", "ltr", "friends"], 4: ["comp", "add9", "friends"], 5: ["near100", "comp", "friends"] }) },
+      { st: "dojo", how: ["🛒 Round & estimate: is my money enough?", "🛒 Runden & überschlagen: Reicht mein Geld?"], lv: [3, 5], run: dojo({ 3: ["estimate"], 4: ["estimate"], 5: ["estimate"] }) },
       { st: "pipes", how: ["Connect sums with the same value", "Summen mit gleichem Wert verbinden"], run: pipes("add") },
       chal("frog")] },
     { id: "sub", icon: "➖", t: ["Taking away", "Minus"], g: ["Subtraction as hopping back, as counting up (the shopkeeper's way), and as moving both numbers (the gap stays the same).", "Subtrahieren als Rückwärtsspringen, als Ergänzen (wie im Laden) und als gleichsinniges Verschieben (der Abstand bleibt)."], items: [
@@ -26,13 +27,14 @@
     { id: "mul", icon: "✖️", t: ["Times", "Mal"], g: ["Multiplication as rows × columns of tiles (the area model), as times-table tricks, and as equal products.", "Multiplizieren als Reihen × Spalten (Flächenmodell), als Einmaleins-Tricks und als gleiche Produkte."], items: [
       { st: "tiles", how: ["Rows × columns of tiles", "Reihen × Spalten aus Fliesen"], run: tiles("area") },
       { st: "tiles", how: ["Smart ways: split, round up, halve & double", "Schlaue Wege: zerlegen, aufrunden, halbieren & verdoppeln"], lv: [3, 5], run: tiles("area") },
-      { st: "dojo", how: ["Times tricks: ×5, ×8, ×9, ×15, ×19", "Mal-Tricks: ·5, ·8, ·9, ·15, ·19"], lv: [2, 5], run: dojo({ 2: ["times5", "times10", "fingers9"], 3: ["times4", "times9", "times5", "times8"], 4: ["dh", "split", "times9", "times11d", "times15", "times19"], 5: ["times11d", "times25", "dh", "sq5", "nbr", "times15"] }) },
+      { st: "dojo", how: ["Times tricks: ×5, ×8, ×9, ×15, ×19", "Mal-Tricks: ·5, ·8, ·9, ·15, ·19"], lv: [2, 5], run: dojo({ 2: ["times5", "times10", "fingers9"], 3: ["times4", "times9", "times5", "times8", "split"], 4: ["dh", "split", "times9", "times11d", "times15", "times19"], 5: ["times11d", "times25", "dh", "sq5", "nbr", "times15"] }) },
       { st: "dojo", how: ["🌍 World methods: 🇯🇵 lines, 🇮🇹 lattice, 🇪🇬 doubling", "🌍 Wege aus aller Welt: 🇯🇵 Linien, 🇮🇹 Gitter, 🇪🇬 Verdoppeln"], lv: [3, 5], run: dojo({ 3: ["lines", "egypt"], 4: ["lines", "lattice", "vedic", "egypt"], 5: ["lattice", "vedic", "egypt"] }) },
       { st: "pipes", how: ["Connect products with the same value", "Produkte mit gleichem Wert verbinden"], run: pipes("mul") },
       chal("tiles")] },
     { id: "div", icon: "➗", t: ["Sharing & dividing", "Teilen"], g: ["Division as fair sharing in chunks (deal 1, 5, 10 at a time), with remainders, and as matching ÷ facts.", "Dividieren als gerechtes Verteilen in Portionen (1, 5, 10 auf einmal), mit Rest, und als passende Geteilt-Aufgaben."], items: [
       { st: "dock", how: ["Deal gems fairly into chests", "Edelsteine gerecht in Truhen verteilen"] },
       { st: "dojo", how: ["Mental tricks: ÷4, ÷5, halve both, ÷25", "Kopftricks: :4, :5, beide halbieren, :25"], lv: [2, 5], run: dojo({ 2: ["div4", "halveBoth"], 3: ["div4", "halveBoth"], 4: ["div5", "halveBoth", "div4"], 5: ["div25", "div5", "halveBoth"] }) },
+      { st: "dojo", how: ["Divide in chunks · digit-sum leftovers (÷ 9, ÷ 3)", "In Stücken teilen · Quersumme: Rest bei : 9 und : 3"], lv: [4, 5], run: dojo({ 4: ["divLtr"], 5: ["divLtr", "digitSum"] }) },
       { st: "pipes", how: ["Connect ÷ facts with their answer", "Geteilt-Aufgaben mit dem Ergebnis verbinden"], run: pipes("div") },
       chal("dock")] },
     { id: "frac", icon: "🍕", t: ["Fractions", "Brüche"], g: ["Fractions as slices of a pizza, equivalent fractions (same amount, different slices), and adding two fractions.", "Brüche als Pizzastücke, gleichwertige Brüche (gleich viel, andere Stücke) und zwei Brüche addieren."], items: [

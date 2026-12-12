@@ -101,7 +101,7 @@
     function show() {
       const Q = qs[i], card = cardFor(Q.k); tries = 0; hint = false; board.innerHTML = "";
       if (card && !NO_INTRO.has(card.k) && !S.seenTricks[card.k] && typeof only !== "string") return intro(card);
-      qEl = el("div", { class: "dojo-q" }, `${Q.q} = ?`); stepsEl = el("div", { class: "steps" }); board.append(qEl, stepsEl);
+      qEl = el("div", { class: "dojo-q" }, `${Q.q} ${Q.eq || "="} ?`); stepsEl = el("div", { class: "steps" }); board.append(qEl, stepsEl);
       kp.clear(); kp.unlock(); dots.innerHTML = "";
       for (let j = 0; j < qs.length; j++) dots.append(el("span", { class: "qdot" + (j < i ? " done s" + score[j] : j === i ? " now" : "") }));
       setText(flame, streak >= 2 ? `🔥 × ${streak}` : "");
@@ -117,8 +117,8 @@
     }
     // plays one worked example: question, picture, steps one by one, then the answer
     function demo(b, Q, qn, steps, pic) {
-      setText(qn, `${Q.q} = ?`); steps.innerHTML = ""; if (DRAW[b.k]) DRAW[b.k](Q, pic, api);
-      reveal(steps, Q.steps, 600, DRAW[b.k] ? 1400 : 1100, () => { if (qn.isConnected) { setText(qn, `${Q.q} = ${Q.ans}`); sfx.good(); } });
+      setText(qn, `${Q.q} ${Q.eq || "="} ?`); steps.innerHTML = ""; if (DRAW[b.k]) DRAW[b.k](Q, pic, api);
+      reveal(steps, Q.steps, 600, DRAW[b.k] ? 1400 : 1100, () => { if (qn.isConnected) { setText(qn, `${Q.q} ${Q.eq || "="} ${Q.ans}${Q.unit ? " " + Q.unit : ""}`); sfx.good(); } });
     }
     // steps one by one: automatic — or, in 👩‍🏫 teacher mode, a ▶ Next step button so the class can guess first
     function reveal(host, list, t0, gap, done) {
@@ -133,7 +133,7 @@
       if (busy) return; const Q = qs[i];
       if (v === Q.ans) {
         busy = true; kp.lock(); const s = tries === 0 && !hint ? 3 : tries <= 1 ? 2 : 1; score.push(s); streak = s === 3 ? streak + 1 : 0;
-        sfx.good(); setText(qEl, `${Q.q} = ${Q.ans}`); qEl.classList.add("right"); api.say(s === 3 ? pick(PRAISE()) : L("Got it! 👍", "Geschafft! 👍"));
+        sfx.good(); setText(qEl, `${Q.q} ${Q.eq || "="} ${Q.ans}${Q.unit ? " " + Q.unit : ""}`); qEl.classList.add("right"); api.say(s === 3 ? pick(PRAISE()) : L("Got it! 👍", "Geschafft! 👍"));
         api.later(950, () => { busy = false; i++; if (i < qs.length) show(); else end(); });
       } else {
         tries++; kp.shake(); sfx.soft();

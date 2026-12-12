@@ -1,5 +1,14 @@
 # Changelog (newest first) — add an entry for every working session
 
+## 2026-12-12 — v0.9 🧠 mental-math classics in the Dojo
+The user pointed to Benjamin & Shermer's *Secrets of Mental Math* and asked for a few of its methods: up to class 6 and chosen for real use. The book's ×11, squares ending in 5, left-to-right adding and complements were already in the Dojo. Added (js/tricks.js; 35 Trick Book cards now):
+- **Times left to right** (✖️ tab): the Book card and an area picture for dojo.js's existing `split` generator (47 × 6 = 240 + 42). It now also comes up at level 3.
+- **Divide in chunks** `divLtr` (➗, levels 4–5): 156 ÷ 4 = 120 ÷ 4 + 36 ÷ 4, shown as a bar cut into two pieces.
+- **Digit-sum leftovers** `digitSum` (➗, level 5): the remainder of n ÷ 9 or ÷ 3 from the digit sum. It is the basis of checking answers ("casting out nines").
+- **Round & estimate** `estimate` (➕, levels 3–5): round to tens, or prices to whole euros, then add. It uses the new optional `Q.eq = "≈"` (and `Q.unit`) in dojo.js.
+- New Topics angles: 🛒 Round & estimate (➕), and Divide in chunks · digit sums (➗).
+- Deliberately left out (too hard or rarely useful up to class 6): 2-digit × 2-digit "close-together", general 2-digit squaring, 3 × 3 digits, the memory/phonetic code, and "same tens, ones make 10" (a nice party trick; it could be added later next to sq5).
+
 ## 2026-12-10 — v0.8.1 fixes from play-testing
 - 🐙 Octopus Pipes: while dragging, only the start bubble's ring lights up. Before, the twin's ring lit up too, which gave the answer away.
 - ⚓ Dock story problems: the picture shows the real number of gems on the dock beside empty chests (`G(n)` in challenge.js: up to 15 drawn as 💎, more as 💎×n). Before, a single 💎 stood for any number.

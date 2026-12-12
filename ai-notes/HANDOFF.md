@@ -76,7 +76,7 @@ Stars unlock decorations on the island (🌴 ⛵ 🐢 … 🐉).
 ## Extras added after v0.2
 - 🔁 button in the play bar = a fresh puzzle at the same place (no stars, no penalty). 🏝️ leaves the round.
 - Tile Yard "Smart ways" toolbar (level 3+), only shown when the trick fits the numbers; `STATIONS.tiles.area(stage, lv, api, [r, c])` forces a floor (tests).
-- Shortcut Dojo 📖 Trick Book: the top-10 tricks (`BOOK` in dojo.js) with rule, animated examples and "Practise this trick" (5 questions of that trick via `start(stage, lv, api, key)`).
+- Shortcut Dojo 📖 Trick Book: 35 tricks (`BOOK` in dojo.js + js/tricks.js, incl. 🧠 mental-math classics: times left to right, divide in chunks, digit sums, round & estimate) with rule, animated examples and "Practise this trick" (5 questions of that trick via `start(stage, lv, api, key)`).
 
 - 🏅 Challenges: `CHALLENGE.C[id].easy/hard` = arrays of generators `() => ({ q, ans, steps, pic })`; every answer must be a whole number ≥ 0 (keypad). `playStation(id, true)` plays one; `finish()` skips level changes and counts `S.badges[id]`.
 - ❓ `EXPLAIN.X[id]` = `{ t, p: [[en, de]…], g: [en, de] }`; keep it short and kid-readable.
